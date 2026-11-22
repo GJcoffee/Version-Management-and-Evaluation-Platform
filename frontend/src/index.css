@@ -2,57 +2,67 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 主题变量：HSL 三元组，供 tailwind.config.ts 引用 */
+/* 极简现代工程风主题变量：HSL 三元组，供 tailwind.config.ts 引用 */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 25% 12%;
+    --background: 220 20% 98.2%;
+    --foreground: 224 28% 11%;
     --card: 0 0% 100%;
-    --muted: 220 14% 96%;
-    --muted-foreground: 220 9% 40%;
-    --border: 220 13% 88%;
-    --input: 220 13% 82%;
-    --ring: 221 83% 53%;
-    --primary: 221 83% 53%;
+    --surface: 220 16% 96.5%;
+    --muted: 220 16% 95%;
+    --muted-foreground: 220 10% 44%;
+    --border: 220 13% 89%;
+    --input: 220 13% 84%;
+    --ring: 226 70% 55%;
+    --primary: 226 70% 55%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 94%;
-    --secondary-foreground: 222 25% 18%;
-    --accent: 220 14% 94%;
-    --accent-foreground: 222 25% 12%;
-    --success: 142 64% 30%;
+    --secondary: 220 15% 94%;
+    --secondary-foreground: 224 26% 16%;
+    --accent: 220 16% 93.5%;
+    --accent-foreground: 224 28% 11%;
+    --success: 152 60% 34%;
     --success-foreground: 0 0% 100%;
-    --warning: 32 95% 40%;
+    --warning: 35 92% 42%;
     --warning-foreground: 0 0% 100%;
-    --danger: 0 72% 46%;
+    --danger: 350 72% 48%;
     --danger-foreground: 0 0% 100%;
-    --sidebar: 220 20% 97%;
-    --sidebar-foreground: 222 20% 25%;
+    --sidebar: 220 18% 96.5%;
+    --sidebar-foreground: 222 14% 34%;
+    --shadow-xs: 0 1px 2px 0 rgb(15 23 42 / 0.04);
+    --shadow-card: 0 1px 2px 0 rgb(15 23 42 / 0.04), 0 1px 3px -1px rgb(15 23 42 / 0.03);
+    --shadow-elevated: 0 8px 24px -6px rgb(15 23 42 / 0.1), 0 2px 6px -2px rgb(15 23 42 / 0.05);
+    --shadow-popover: 0 10px 30px -8px rgb(15 23 42 / 0.14), 0 2px 8px -2px rgb(15 23 42 / 0.06);
     color-scheme: light;
   }
 
   .dark {
-    --background: 224 20% 9%;
-    --foreground: 220 14% 92%;
-    --card: 224 18% 12%;
-    --muted: 223 16% 16%;
-    --muted-foreground: 220 10% 62%;
-    --border: 223 14% 22%;
-    --input: 223 14% 28%;
-    --ring: 217 91% 65%;
-    --primary: 217 91% 62%;
-    --primary-foreground: 224 30% 8%;
-    --secondary: 223 16% 18%;
-    --secondary-foreground: 220 14% 90%;
-    --accent: 223 16% 18%;
-    --accent-foreground: 220 14% 92%;
-    --success: 142 55% 48%;
-    --success-foreground: 224 30% 8%;
+    --background: 228 14% 7%;
+    --foreground: 220 16% 93%;
+    --card: 228 13% 10%;
+    --surface: 228 12% 12.5%;
+    --muted: 226 12% 14.5%;
+    --muted-foreground: 220 10% 58%;
+    --border: 226 11% 18%;
+    --input: 226 12% 23%;
+    --ring: 224 85% 65%;
+    --primary: 224 85% 65%;
+    --primary-foreground: 228 30% 8%;
+    --secondary: 226 12% 16%;
+    --secondary-foreground: 220 16% 91%;
+    --accent: 226 12% 17.5%;
+    --accent-foreground: 220 16% 95%;
+    --success: 152 62% 48%;
+    --success-foreground: 228 30% 8%;
     --warning: 38 92% 56%;
-    --warning-foreground: 224 30% 8%;
-    --danger: 0 80% 64%;
-    --danger-foreground: 224 30% 8%;
-    --sidebar: 224 22% 7%;
-    --sidebar-foreground: 220 12% 76%;
+    --warning-foreground: 228 30% 8%;
+    --danger: 352 82% 62%;
+    --danger-foreground: 228 30% 8%;
+    --sidebar: 228 16% 5.5%;
+    --sidebar-foreground: 220 11% 66%;
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.25);
+    --shadow-card: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px 0 rgb(0 0 0 / 0.35);
+    --shadow-elevated: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 14px 36px -8px rgb(0 0 0 / 0.65);
+    --shadow-popover: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 12px 32px -6px rgb(0 0 0 / 0.65);
     color-scheme: dark;
   }
 
@@ -67,17 +77,36 @@
   }
 
   body {
-    @apply bg-background font-sans text-sm text-foreground antialiased;
+    @apply bg-background font-sans text-sm text-foreground antialiased selection:bg-primary/20 selection:text-foreground;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
+  /* 彻底隐藏自定义 Select 的浏览器原生箭头，避免与自定义图标重叠 */
+  select.custom-select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: none;
+  }
+  select.custom-select::-ms-expand {
+    display: none;
+  }
+
+  /* 精致细滚动条 */
   ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    @apply rounded-full bg-border;
-    border: 2px solid transparent;
+    @apply rounded-full bg-border/80;
+    border: 1.5px solid transparent;
     background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-muted-foreground/45;
   }
 }
 
@@ -104,7 +133,7 @@
   .md-body h2,
   .md-body h3,
   .md-body h4 {
-    @apply mb-1.5 mt-3 font-semibold leading-snug;
+    @apply mb-1.5 mt-3.5 font-semibold tracking-tight leading-snug;
   }
   .md-body h1 {
     @apply text-base;
@@ -122,49 +151,53 @@
     @apply my-0.5;
   }
   .md-body a {
-    @apply text-primary underline underline-offset-2;
+    @apply text-primary underline decoration-primary/40 underline-offset-2 transition-colors hover:decoration-primary;
   }
   .md-body code {
-    @apply rounded bg-muted px-1 py-0.5 font-mono text-[0.85em];
+    @apply rounded-md border border-border/60 bg-muted/80 px-1.5 py-0.5 font-mono text-[0.84em];
   }
   .md-body pre {
-    @apply overflow-x-auto rounded-md bg-muted p-2.5 text-xs leading-5;
+    @apply overflow-x-auto rounded-lg border border-border/80 bg-muted/60 p-3 text-xs leading-5;
   }
   .md-body pre code {
-    @apply bg-transparent p-0;
+    @apply border-0 bg-transparent p-0;
   }
   .md-body blockquote {
-    @apply border-l-2 border-border pl-3 text-muted-foreground;
+    @apply border-l-2 border-primary/40 pl-3.5 text-muted-foreground;
   }
   .md-body hr {
-    @apply my-3 border-border;
+    @apply my-3.5 border-border/80;
   }
   .md-body table {
-    @apply block overflow-x-auto text-xs;
+    @apply block overflow-x-auto rounded-md text-xs;
   }
-  .md-body th,
+  .md-body th {
+    @apply border border-border bg-muted/50 px-2.5 py-1.5 text-left font-medium;
+  }
   .md-body td {
-    @apply border border-border px-2 py-1;
+    @apply border border-border px-2.5 py-1.5;
   }
 
   .stream-cursor {
     display: inline-block;
-    width: 0.5em;
+    width: 0.45em;
     height: 1.05em;
-    margin-left: 1px;
+    margin-left: 2px;
+    border-radius: 1px;
     vertical-align: text-bottom;
-    background: currentColor;
+    background: hsl(var(--primary));
     animation: stream-blink 1s steps(2, start) infinite;
   }
   .md-streaming > :last-child:not(ul):not(ol):not(pre):not(table)::after,
   .md-streaming > :is(ul, ol):last-child > li:last-child::after {
     content: '';
     display: inline-block;
-    width: 0.5em;
+    width: 0.45em;
     height: 1.05em;
-    margin-left: 1px;
+    margin-left: 2px;
+    border-radius: 1px;
     vertical-align: text-bottom;
-    background: currentColor;
+    background: hsl(var(--primary));
     animation: stream-blink 1s steps(2, start) infinite;
   }
   @keyframes stream-blink {

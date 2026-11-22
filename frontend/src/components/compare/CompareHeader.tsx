@@ -21,13 +21,21 @@ export interface SideSummary {
 function SidePanel({ label, side, summary, testid, baseline }: { label: string; side: CompareSide; summary: SideSummary; testid: string; baseline: boolean }) {
   const t = summary.totals
   return (
-    <div className="min-w-0 rounded-lg border border-border bg-card px-3 py-2" data-testid={testid}>
+    <div
+      className={cn(
+        'min-w-0 rounded-xl border bg-card px-3.5 py-2.5 shadow-xs transition-colors',
+        baseline ? 'border-border/90' : 'border-primary/25',
+      )}
+      data-testid={testid}
+    >
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] text-muted-foreground">{label}</span>
-        <span className="truncate text-sm font-semibold" data-testid={`${testid}-agent`}>
+        <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          {label}
+        </span>
+        <span className="truncate text-sm font-semibold tracking-tight" data-testid={`${testid}-agent`}>
           {side.agent_name ?? side.version_id}
         </span>
-        <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs" title={`版本 ${side.version_id}`} data-testid={`${testid}-version`}>
+        <span className="rounded-md border border-border/70 bg-muted/70 px-1.5 py-0.5 font-mono text-[11px]" title={`版本 ${side.version_id}`} data-testid={`${testid}-version`}>
           {sideVersion(side)}
         </span>
         {baseline && <Badge variant="outline" data-testid="baseline-badge">基线</Badge>}
@@ -92,7 +100,7 @@ const SIDE_LABEL: Record<CompareMode, [string, string]> = {
 export function CompareHeader({ group, left, right, replay, alignOn, onToggleAlign, reconnecting, onUpdate }: CompareHeaderProps) {
   const [ll, rl] = SIDE_LABEL[group.mode]
   return (
-    <div className="shrink-0 space-y-2 border-b border-border px-4 py-2">
+    <div className="shrink-0 space-y-2.5 border-b border-border/80 bg-surface/60 px-5 py-3 backdrop-blur-sm">
       <div className="flex flex-wrap items-center gap-2">
         <GitCompareArrows className="h-4 w-4 text-muted-foreground" />
         <EditableTitle

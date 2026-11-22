@@ -17,9 +17,13 @@ const side = (s: CompareSide) => `${s.agent_name ?? '?'} ${s.version_seq !== nul
 function CompareItem({ g }: { g: CompareGroup }) {
   return (
     <li>
-      <Link to={`/compare/${g.id}`} className="flex items-center gap-3 px-1 py-2 text-sm hover:bg-accent/60" data-testid="recent-compare">
+      <Link
+        to={`/compare/${g.id}`}
+        className="flex items-center gap-3 rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-muted/50"
+        data-testid="recent-compare"
+      >
         <Badge variant={g.mode === 'live' ? 'info' : g.mode === 'replay' ? 'warning' : 'secondary'}>{MODE_TAG[g.mode]}</Badge>
-        <span className="min-w-0 flex-1 truncate font-medium">{g.title?.trim() || '会话对比'}</span>
+        <span className="min-w-0 flex-1 truncate font-medium text-foreground">{g.title?.trim() || '会话对比'}</span>
         <span className="hidden shrink-0 font-mono text-xs text-muted-foreground sm:inline">
           {side(g.left)} ↔ {side(g.right)}
         </span>
@@ -38,7 +42,9 @@ export function RecentComparesCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GitCompareArrows className="h-4 w-4 text-muted-foreground" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-inset ring-border/70">
+            <GitCompareArrows className="h-3.5 w-3.5" />
+          </span>
           最近对比
         </CardTitle>
         <IncludeArchivedToggle includeArchived={includeArchived} setIncludeArchived={setIncludeArchived} label="包括已归档会话" />

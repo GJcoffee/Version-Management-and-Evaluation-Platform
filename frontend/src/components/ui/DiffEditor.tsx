@@ -23,7 +23,7 @@ const Impl = lazy(() => import('./monaco/DiffEditorImpl'))
 /** Monaco DiffEditor 封装 */
 export function DiffEditor({ className, height = 420, ...props }: DiffEditorProps) {
   return (
-    <div className={cn('overflow-hidden rounded-md border border-border', className)} style={{ height }}>
+    <div className={cn('overflow-hidden rounded-lg border border-border/85 bg-card shadow-xs', className)} style={{ height }}>
       <Suspense fallback={<LoadingBlock label="加载编辑器…" className="h-full" />}>
         <Impl height="100%" {...props} />
       </Suspense>

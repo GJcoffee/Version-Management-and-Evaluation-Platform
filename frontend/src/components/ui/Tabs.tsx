@@ -45,7 +45,7 @@ export function Tabs({ value, defaultValue = '', onValueChange, children, classN
 }
 
 export function TabsList({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div role="tablist" className={cn('flex items-center gap-1 border-b border-border', className)} {...props} />
+  return <div role="tablist" className={cn('flex items-center gap-1 border-b border-border/80', className)} {...props} />
 }
 
 export function TabsTrigger({
@@ -70,10 +70,10 @@ export function TabsTrigger({
       aria-controls={`${baseId}-panel-${value}`}
       onClick={() => setValue(value)}
       className={cn(
-        '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+        'relative -mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors duration-150',
         active
           ? 'border-primary text-foreground'
-          : 'border-transparent text-muted-foreground hover:text-foreground',
+          : 'border-transparent text-muted-foreground hover:border-border hover:text-foreground',
         className,
       )}
     >

@@ -667,3 +667,15 @@ HiAgent observe_account_ref 优先于旧 observe_headers，要求站点匹配；
 共用管理器。trace_auth 记录实际账号与登录态修订，重查审计同步保存；重查失败仍保留已取得指标。
 当前配置移除账号时，重查不会继续带入旧快照中的账号引用。发布 API Key 保持独立，不自动轮换。
 设置页新增账号创建／编辑／检查／重登／停用、人工登录态核验及修订历史，密码均以隐藏输入呈现。
+
+
+## Skill 正负面案例收集与 MCP 闭环优化（0016）
+
+新增 `skill_cases`（ID 前缀 `skc`）与 `skill_case_verifications`（ID 前缀 `skv`）两张表及 Alembic 迁移 `0016`，
+用于为 `Asset(kind='skill')` 收集正面 / 负面案例并记录跨修订验证流水（不修改既有表结构；只读快照 Skill 同样支持收集案例与验证）。
+修订可见性规则：查看修订 `rev` 时默认可见条件为 `archived=0 AND created_at_rev <= rev AND (pinned=1 OR resolved_at_rev IS NULL OR rev <= resolved_at_rev)`，
+即在测试通过的当版可验收可见，从后续修订（`rev > resolved_at_rev`）起默认不可见；勾选常驻回归（`pinned=1`）或重新打开（reopen）后继续可见。
+验证支持双模式：`mode='eval'` 自动将案例转为评测数据集并触发 `EvalRun`，评测终态通过 `EvalService` 钩子自动幂等回写验证流水与 `resolved_at_rev`；
+`mode='report'` 支持通过 MCP / Web UI 直接上报验证结果。
+新增 `/api/v1/assets/{id}/cases`、`/api/v1/assets/{id}/cases/verify`、`/api/v1/assets/{id}/skill-files` 及 `/api/v1/skill-cases/{id}` 系列接口，
+并在 MCP Server 中新增 `list_skill_cases`、`get_skill_content`、`add_skill_case`、`update_skill_files`、`verify_skill_cases`、`reopen_skill_case` 6 个工具。

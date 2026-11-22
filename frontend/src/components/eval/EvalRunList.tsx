@@ -7,6 +7,7 @@ import { useEvals } from '@/api/queries/evals'
 import { IncludeArchivedToggle } from '@/components/IncludeArchivedToggle'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { FilterBar } from '@/components/ui/PageHeader'
 import { DateTime } from '@/components/ui/DateTime'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
@@ -53,8 +54,8 @@ export function EvalRunList({ agentId, actions, emptyAction }: { agentId?: strin
   const showAgent = !agentId
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-3">
+    <div className="space-y-3.5">
+      <FilterBar>
         <Select aria-label="状态筛选" className="w-36" value={status} onChange={(e) => setStatus(e.target.value)}>
           {EVAL_STATUS_FILTERS.map((f) => (
             <option key={f.value} value={f.value}>
@@ -72,7 +73,7 @@ export function EvalRunList({ agentId, actions, emptyAction }: { agentId?: strin
           </Button>
           {actions}
         </div>
-      </div>
+      </FilterBar>
 
       {list.isLoading ? (
         <LoadingBlock />

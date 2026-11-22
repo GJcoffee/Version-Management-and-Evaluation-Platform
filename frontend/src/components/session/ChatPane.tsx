@@ -1,6 +1,6 @@
 import { forwardRef, useCallback, useImperativeHandle, useLayoutEffect, useReducer, useRef, useState, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { AlertTriangle, ArrowDownToLine, Ban, Bot, ChevronRight, ChevronsDownUp, ChevronsUpDown, ListTree, MessageSquareText, Timer, User } from 'lucide-react'
+import { AlertTriangle, ArrowDownToLine, Ban, Bot, Check, ChevronRight, ChevronsDownUp, ChevronsUpDown, Copy, ListTree, MessageSquareText, Timer, User } from 'lucide-react'
 import { Badge, type BadgeVariant } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { LoadingBlock } from '@/components/ui/Spinner'
@@ -378,8 +378,8 @@ function TurnHeader({ turn, fold, selected }: { turn: TurnState; fold: TurnFold;
         fold.onToggle()
       }}
       className={cn(
-        'flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-md px-2 py-1 hover:bg-accent/60',
-        selected && 'bg-primary/10',
+        'flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-transparent px-2.5 py-1.5 transition-colors hover:border-border/70 hover:bg-card/90',
+        selected && 'border-primary/25 bg-primary/8',
       )}
     >
       <button type="button" aria-expanded={!fold.collapsed} className="flex min-w-0 flex-1 basis-56 items-center gap-2 text-left text-sm">
@@ -485,7 +485,7 @@ function UserMessage({ turn, sessionId }: { turn: TurnState; sessionId?: string 
           <BlobLoadBar pending={blob.pending} loading={blob.loading} error={blob.error} onLoad={blob.load} label="输入内容较大，已转存" />
         )}
         {input && (
-          <div className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary px-3 py-2 text-sm text-primary-foreground">
+          <div className="max-h-72 overflow-y-auto whitespace-pre-wrap break-words rounded-2xl rounded-tr-sm bg-primary px-3.5 py-2.5 text-sm leading-relaxed text-primary-foreground shadow-xs">
             {text || <span className="opacity-70">（空消息）</span>}
           </div>
         )}
@@ -497,9 +497,39 @@ function UserMessage({ turn, sessionId }: { turn: TurnState; sessionId?: string 
 
 function Avatar({ icon }: { icon: ReactNode }) {
   return (
-    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-secondary text-secondary-foreground">
+    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border/80 bg-card text-muted-foreground shadow-xs">
       {icon}
     </span>
+  )
+}
+
+function CopyReplyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false)
+  const copy = async (e: React.MouseEvent) => {
+    e.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      /* 无剪贴板权限时静默忽略 */
+    }
+  }
+  return (
+    <button
+      type="button"
+      onClick={(e) => void copy(e)}
+      aria-label="复制回复"
+      title={copied ? '已复制' : '复制回复内容'}
+      className={cn(
+        'absolute right-2 top-2 inline-flex h-6 w-6 items-center justify-center rounded-md border border-border/70 bg-card/90 text-muted-foreground shadow-xs backdrop-blur-sm transition-all',
+        copied
+          ? 'opacity-100 border-success/40 text-success'
+          : 'opacity-0 group-hover/bubble:opacity-100 hover:bg-accent hover:text-foreground focus-visible:opacity-100',
+      )}
+    >
+      {copied ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+    </button>
   )
 }
 
@@ -537,12 +567,13 @@ function AssistantMessage({
   const textBubble = hasText && (
     <div
       className={cn(
-        'rounded-2xl rounded-tl-sm bg-muted px-3 py-2',
+        'group/bubble relative rounded-2xl rounded-tl-sm border border-border/80 bg-card px-3.5 py-2.5 shadow-xs',
         highlighted && 'ring-2 ring-warning/70 ring-offset-1 ring-offset-background',
-        turn.status === 'error' && m.final && 'bg-danger/10',
+        turn.status === 'error' && m.final && 'border-danger/35 bg-danger/10',
       )}
       title={m.llm?.model ? `模型：${m.llm.model}` : undefined}
     >
+      {!m.streaming && content.trim().length > 0 && <CopyReplyButton text={content} />}
       {m.contentBlob && (
         <BlobLoadBar pending={blob.pending} loading={blob.loading} error={blob.error} onLoad={blob.load} label="回复内容较大，已转存" />
       )}

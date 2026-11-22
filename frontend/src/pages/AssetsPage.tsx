@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Library, Plus, Search } from 'lucide-react'
+import { Library, Plus, Search, X } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import { useAssets } from '@/api/queries/assets'
 import type { Asset, AssetKind } from '@/api/types'
@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
+import { FilterBar, PageHeader } from '@/components/ui/PageHeader'
 import { RelativeTime } from '@/components/ui/RelativeTime'
 import { LoadingBlock } from '@/components/ui/Spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
@@ -42,19 +43,17 @@ export default function AssetsPage() {
   const openNew = () => (kind === 'dataset' ? setImportOpen(true) : setCreateOpen(true))
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold">资产库</h1>
-          <p className="text-xs text-muted-foreground">
-            提示词、工具、知识库、Skill、MCP 插件、数据库、应用配置、数据集和文件。每次修改产生不可变的新修订，Agent 通过 @latest 或固定修订引用。
-          </p>
-        </div>
-        <Button onClick={openNew}>
-          <Plus className="h-4 w-4" />
-          {kind === 'dataset' ? '导入数据集' : '新建资产'}
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 p-6">
+      <PageHeader
+        title="资产库"
+        description="提示词、工具、知识库、Skill、MCP 插件、数据库、应用配置、数据集和文件。每次修改产生不可变的新修订，Agent 通过 @latest 或固定修订引用。"
+        actions={
+          <Button onClick={openNew}>
+            <Plus className="h-4 w-4" />
+            {kind === 'dataset' ? '导入数据集' : '新建资产'}
+          </Button>
+        }
+      />
 
       <Tabs value={kind} onValueChange={(v) => setSp({ kind: v }, { replace: true })}>
         <TabsList className="flex-wrap">
@@ -66,16 +65,26 @@ export default function AssetsPage() {
         </TabsList>
       </Tabs>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <FilterBar>
         <div className="relative w-64">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="搜索名称或描述…" aria-label="搜索资产" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-8 pr-7" placeholder="搜索名称或描述…" aria-label="搜索资产" value={q} onChange={(e) => setQ(e.target.value)} />
+          {q && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => setQ('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" className="h-4 w-4 accent-primary" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
+        <label className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
+          <input type="checkbox" className="h-3.5 w-3.5 rounded accent-primary" checked={showDeleted} onChange={(e) => setShowDeleted(e.target.checked)} />
           显示已删除
         </label>
-      </div>
+      </FilterBar>
 
       {list.isLoading ? (
         <LoadingBlock />

@@ -9,6 +9,7 @@ import { IncludeArchivedToggle, useArchiveFilter } from '@/components/IncludeArc
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { FilterBar } from '@/components/ui/PageHeader'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
@@ -58,9 +59,9 @@ export function AssetsTab({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
+      <FilterBar>
         <label className="flex items-center gap-2 text-sm">
-          <span className="text-xs text-muted-foreground">版本</span>
+          <span className="text-xs font-medium text-muted-foreground">版本</span>
           <Select aria-label="选择版本" className="w-56" value={version.id} onChange={(e) => setPicked(e.target.value)}>
             {shown.map((v) => (
               <option key={v.id} value={v.id}>
@@ -84,7 +85,7 @@ export function AssetsTab({
             在草稿中编辑
           </Button>
         )}
-      </div>
+      </FilterBar>
       {hasReadonly && <p className="text-xs text-muted-foreground">带“只读”标记的资产：{SNAPSHOT_READONLY_NOTE}。</p>}
 
       {assets.isLoading ? (

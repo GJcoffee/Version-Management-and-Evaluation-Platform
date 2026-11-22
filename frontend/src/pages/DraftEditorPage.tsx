@@ -187,17 +187,17 @@ function DraftEditor({ draft, agent }: { draft: Draft; agent?: Agent }) {
     : '无（首次发布）'
 
   return (
-    <div className="flex h-full min-h-0 flex-col" data-testid="draft-editor">
+    <div className="flex h-full min-h-0 flex-col bg-background" data-testid="draft-editor">
       {/* 顶栏 */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-2">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-card/80 px-5 py-2.5 backdrop-blur-sm">
         <div className="flex min-w-0 items-center gap-2">
-          <Link to={`/agents/${draft.agent_id}`} className="truncate text-sm font-semibold hover:underline">
+          <Link to={`/agents/${draft.agent_id}`} className="truncate text-sm font-semibold tracking-tight hover:text-primary hover:underline">
             {agent?.name ?? draft.agent_id}
           </Link>
-          <span className="text-muted-foreground">/</span>
-          <span className="truncate font-mono text-sm">{draft.name}</span>
+          <span className="text-muted-foreground/60">/</span>
+          <span className="truncate rounded-md bg-muted/70 px-2 py-0.5 font-mono text-xs font-medium text-foreground">{draft.name}</span>
           <Badge variant="outline">{kind === 'config' ? '配置型' : '代码型'}</Badge>
-          <Badge variant="secondary" title="草稿 revision">
+          <Badge variant="secondary" className="font-mono" title="草稿 revision">
             r{ed.revision}
           </Badge>
         </div>
@@ -222,7 +222,7 @@ function DraftEditor({ draft, agent }: { draft: Draft; agent?: Agent }) {
 
       {/* 主体：左表单 / 右 YAML */}
       <div className="grid min-h-0 flex-1 grid-cols-[minmax(360px,42%)_minmax(0,1fr)]">
-        <div className="min-h-0 overflow-y-auto border-r border-border bg-muted/20 p-3">
+        <div className="min-h-0 overflow-y-auto border-r border-border/80 bg-surface/50 p-3.5">
           {yamlInvalid && (
             <div role="alert" className="mb-3 rounded-md border border-danger/40 bg-danger/10 p-3 text-sm text-danger">
               <p className="flex items-center gap-1.5 font-medium">
@@ -289,7 +289,7 @@ function DraftEditor({ draft, agent }: { draft: Draft; agent?: Agent }) {
 
       {/* 状态栏 */}
       <div
-        className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border bg-muted/40 px-4 py-1.5 text-xs"
+        className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-t border-border/80 bg-card/90 px-4 py-2 text-xs"
         data-testid="status-bar"
       >
         <span className={cn('flex items-center gap-1.5', st.tone)} data-testid="save-state">

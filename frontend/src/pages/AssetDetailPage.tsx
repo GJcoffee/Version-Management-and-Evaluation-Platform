@@ -27,6 +27,7 @@ import { DatasetImportDialog } from './assets/DatasetImportDialog'
 import { NewRevisionDialog } from './assets/NewRevisionDialog'
 import { ReferencesPanel } from './assets/ReferencesPanel'
 import { RevisionDiff } from './assets/RevisionDiff'
+import { SkillCasesPanel } from './assets/SkillCasesPanel'
 import { SkillContent } from './assets/SkillContent'
 
 export default function AssetDetailPage() {
@@ -96,84 +97,86 @@ function AssetDetail({ asset }: { asset: Asset }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-mono text-lg font-semibold">{asset.kind === 'skill' && typeof content.data?.meta.display_name === 'string' ? content.data.meta.display_name : assetTitle(asset)}</h1>
-            <Badge variant="info">{ASSET_KIND_LABEL[asset.kind]}</Badge>
-            <Badge variant="outline" className="font-mono">
-              当前 r{asset.latest_rev}
-            </Badge>
-            {deleted && <Badge variant="danger">已删除</Badge>}
-            {readonly && <Badge variant="secondary">只读</Badge>}
+    <div className="mx-auto max-w-7xl space-y-5 p-6">
+      <div className="rounded-xl border border-border/85 bg-card p-5 shadow-card">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="font-mono text-xl font-semibold tracking-tight">{asset.kind === 'skill' && typeof content.data?.meta.display_name === 'string' ? content.data.meta.display_name : assetTitle(asset)}</h1>
+              <Badge variant="info">{ASSET_KIND_LABEL[asset.kind]}</Badge>
+              <Badge variant="outline" className="font-mono">
+                当前 r{asset.latest_rev}
+              </Badge>
+              {deleted && <Badge variant="danger">已删除</Badge>}
+              {readonly && <Badge variant="secondary">只读</Badge>}
+            </div>
+            <p className="mt-1">
+              <AssetIdentity asset={asset} className="" />
+            </p>
+            {asset.former_names.length > 0 && (
+              <p className="mt-1.5 text-xs text-muted-foreground" data-testid="former-names">
+                曾用名：<span className="font-mono">{asset.former_names.join('、')}</span>（改名后修订历史保留）
+              </p>
+            )}
+            {asset.kind !== 'skill' && asset.description && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{asset.description}</p>}
+            {readonly && (
+              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground" data-testid="readonly-note">
+                {SNAPSHOT_READONLY_NOTE}
+              </p>
+            )}
           </div>
-          <p className="mt-0.5">
-            <AssetIdentity asset={asset} className="" />
-          </p>
-          {asset.former_names.length > 0 && (
-            <p className="mt-1 text-xs text-muted-foreground" data-testid="former-names">
-              曾用名：<span className="font-mono">{asset.former_names.join('、')}</span>（改名后修订历史保留）
-            </p>
-          )}
-          {asset.kind !== 'skill' && asset.description && <p className="mt-1 text-sm text-muted-foreground">{asset.description}</p>}
-          {readonly && (
-            <p className="mt-1 text-sm text-muted-foreground" data-testid="readonly-note">
-              {SNAPSHOT_READONLY_NOTE}
-            </p>
+          {!readonly && (
+            <div className="flex flex-wrap items-center gap-2">
+              {deleted ? (
+                <Button variant="outline" size="sm" onClick={onRestore} loading={restore.isPending}>
+                  <RotateCcw className="h-3.5 w-3.5" />
+                  恢复
+                </Button>
+              ) : (
+                <Button size="sm" onClick={() => (isDataset ? setImportOpen(true) : setNewRevOpen(true))}>
+                  <FilePlus2 className="h-3.5 w-3.5" />
+                  {isDataset ? '导入新修订' : '新建修订'}
+                </Button>
+              )}
+              {!deleted && (
+                <Button variant="outline" size="sm" onClick={() => setSoftOpen(true)}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                  删除
+                </Button>
+              )}
+              <Button variant="ghost" size="sm" className="text-danger hover:bg-danger/10 hover:text-danger" onClick={() => setHardOpen(true)}>
+                彻底删除
+              </Button>
+            </div>
           )}
         </div>
-        {!readonly && (
-          <div className="flex flex-wrap items-center gap-2">
-            {deleted ? (
-              <Button variant="outline" size="sm" onClick={onRestore} loading={restore.isPending}>
-                <RotateCcw className="h-3.5 w-3.5" />
-                恢复
-              </Button>
-            ) : (
-              <Button size="sm" onClick={() => (isDataset ? setImportOpen(true) : setNewRevOpen(true))}>
-                <FilePlus2 className="h-3.5 w-3.5" />
-                {isDataset ? '导入新修订' : '新建修订'}
-              </Button>
-            )}
-            {!deleted && (
-              <Button variant="outline" size="sm" onClick={() => setSoftOpen(true)}>
-                <Trash2 className="h-3.5 w-3.5" />
-                删除
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" className="text-danger" onClick={() => setHardOpen(true)}>
-              彻底删除
-            </Button>
-          </div>
-        )}
       </div>
 
       {asset.kind === 'skill' && (
-        <div className="space-y-1 rounded-md border border-border px-4 py-3">
+        <div className="space-y-1.5 rounded-xl border border-border/85 bg-card px-5 py-3.5 shadow-xs">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-xs font-medium text-muted-foreground">描述</h2>
+            <h2 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">描述</h2>
             {!readonly && !deleted && (
               <Button variant="ghost" size="sm" onClick={() => setDescriptionOpen(true)}>
                 <Pencil className="h-3.5 w-3.5" />编辑描述
               </Button>
             )}
           </div>
-          <p className="whitespace-pre-wrap break-words text-sm" data-testid="skill-description">{skillDescription || '暂无描述'}</p>
+          <p className="whitespace-pre-wrap break-words text-sm leading-relaxed" data-testid="skill-description">{skillDescription || '暂无描述'}</p>
         </div>
       )}
 
       {deleted && (
-        <div className="rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm">
+        <div className="rounded-xl border border-warning/35 bg-warning/10 px-4 py-2.5 text-xs text-warning">
           该资产已被软删除：列表默认不显示，已有版本仍可读取其内容。恢复后才能追加修订。
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-[19rem_minmax(0,1fr)]">
         {/* 修订历史 */}
-        <aside className="space-y-2" aria-label="修订历史">
+        <aside className="space-y-2.5" aria-label="修订历史">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-semibold">修订历史</h2>
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">修订历史</h2>
             <Button
               size="sm"
               variant="outline"
@@ -188,9 +191,15 @@ function AssetDetail({ asset }: { asset: Asset }) {
           {revs.isLoading ? (
             <LoadingBlock />
           ) : (
-            <ul className="divide-y divide-border rounded-md border border-border" data-testid="revision-list">
+            <ul className="divide-y divide-border/70 overflow-hidden rounded-xl border border-border/85 bg-card shadow-card" data-testid="revision-list">
               {revisions.map((r) => (
-                <li key={r.id} className={cn('flex items-start gap-2 px-2.5 py-2', r.id === activeId && 'bg-accent')}>
+                <li
+                  key={r.id}
+                  className={cn(
+                    'flex items-start gap-2.5 px-3 py-2.5 transition-colors hover:bg-muted/40',
+                    r.id === activeId && 'bg-primary/6 ring-1 ring-inset ring-primary/20',
+                  )}
+                >
                   <input
                     type="checkbox"
                     aria-label={`选择 r${r.rev} 用于对比`}
@@ -203,7 +212,7 @@ function AssetDetail({ asset }: { asset: Asset }) {
                     className="min-w-0 flex-1 text-left"
                     onClick={() => {
                       setViewId(r.id)
-                      setTab('content')
+                      if (tab !== 'cases') setTab('content')
                     }}
                   >
                     <span className="flex items-center gap-1.5">
@@ -234,6 +243,9 @@ function AssetDetail({ asset }: { asset: Asset }) {
           <Tabs value={tab} onValueChange={setTab}>
             <TabsList>
               <TabsTrigger value="content">内容{active ? ` · r${active.rev}` : ''}</TabsTrigger>
+              {asset.kind === 'skill' && (
+                <TabsTrigger value="cases">案例{active ? ` · r${active.rev}` : ''}</TabsTrigger>
+              )}
               <TabsTrigger value="diff">修订对比</TabsTrigger>
               <TabsTrigger value="refs">被引用</TabsTrigger>
             </TabsList>
@@ -304,6 +316,12 @@ function AssetDetail({ asset }: { asset: Asset }) {
                 </div>
               )}
             </TabsContent>
+
+            {asset.kind === 'skill' && (
+              <TabsContent value="cases" className="pt-4">
+                <SkillCasesPanel asset={asset} rev={active?.rev ?? asset.latest_rev} />
+              </TabsContent>
+            )}
 
             <TabsContent value="diff" className="space-y-3 pt-4">
               <div className="flex flex-wrap items-center gap-3 text-sm">

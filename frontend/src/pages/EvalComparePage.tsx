@@ -23,6 +23,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { DateTime } from '@/components/ui/DateTime'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
@@ -116,28 +117,35 @@ export default function EvalComparePage() {
   const rows = cmp.data?.pages.flatMap((p) => p.cases.items) ?? []
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-6" data-testid="eval-compare">
-      <div className="flex items-center gap-2">
-        <GitCompare className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">评测对比</h1>
-      </div>
+    <div className="mx-auto max-w-7xl space-y-5 p-6" data-testid="eval-compare">
+      <PageHeader
+        title="评测对比"
+        description="选择同一数据集下不同版本的两次评测，对比通过率、指标变化、置信区间及逐用例退化情况。"
+        actions={
+          <IncludeArchivedToggle
+            includeArchived={includeArchived}
+            label="包括已归档评测"
+            setIncludeArchived={(value) => {
+              setIncludeArchived(value)
+              if (!value) {
+                const next = new URLSearchParams(sp)
+                next.delete('left')
+                next.delete('right')
+                setSp(next, { replace: true })
+              }
+            }}
+          />
+        }
+      />
 
-      <IncludeArchivedToggle includeArchived={includeArchived} label="包括已归档评测"
-        setIncludeArchived={(value) => {
-          setIncludeArchived(value)
-          if (!value) {
-            const next = new URLSearchParams(sp)
-            next.delete('left')
-            next.delete('right')
-            setSp(next, { replace: true })
-          }
-        }} />
-      <div className="grid items-end gap-3 md:grid-cols-[1fr_auto_1fr]">
-        <RunSelect label="左（基线）" value={left} onChange={(v) => set('left', v)} runs={options(leftRun)} testId="select-left" />
-        <Button variant="outline" size="icon" aria-label="交换左右" onClick={swap} disabled={!left && !right}>
-          <ArrowLeftRight className="h-4 w-4" />
-        </Button>
-        <RunSelect label="右（对比）" value={right} onChange={(v) => set('right', v)} runs={options(rightRun)} testId="select-right" />
+      <div className="rounded-xl border border-border/85 bg-card p-4 shadow-card">
+        <div className="grid items-end gap-3 md:grid-cols-[1fr_auto_1fr]">
+          <RunSelect label="左（基线）" value={left} onChange={(v) => set('left', v)} runs={options(leftRun)} testId="select-left" />
+          <Button variant="outline" size="icon" aria-label="交换左右" onClick={swap} disabled={!left && !right}>
+            <ArrowLeftRight className="h-4 w-4" />
+          </Button>
+          <RunSelect label="右（对比）" value={right} onChange={(v) => set('right', v)} runs={options(rightRun)} testId="select-right" />
+        </div>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <RunInfo id={left || undefined} label="左（基线）" />

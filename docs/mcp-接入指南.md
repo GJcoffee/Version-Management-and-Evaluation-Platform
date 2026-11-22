@@ -127,6 +127,12 @@ Cursor 不一定在项目目录启动 MCP 进程，所以用 `--project-dir` 显
 | `get_session` | `session_id`、`turn?`、`detail?` | 会话记录：每轮的输入、回复、工具调用、耗时与 tokens（摘要最多 30 轮）；指定 `turn` 展开该轮，`detail="full"` 再列出 trace 步骤 |
 | `replay_session` | `session_id`、`target_version`、`mode?`、`turns?`、`wait?` | 用另一个版本重放历史会话；`mode` 为 `anchored`（锚定，默认：每轮的上下文用原会话的历史，各轮并发）或 `free`（自由：新版本用自己的回复续写上下文，逐轮串行，更慢）；`wait` 默认 true，等重放结束后给出逐轮对比摘要 |
 | `compare_sessions` | `left`、`right`、`max_turns?` | 逐轮对比两个会话：步骤增减、指标差值、工具参数差异、回复 diff（只展开有差异的轮次） |
+| `list_skill_cases` | `skill`、`rev?`、`polarity?`、`include_resolved?`、`unresolved_only?`、`limit?` | 拉取 Skill 在指定修订（默认最新）下可见的正/负面案例；在更早修订已测试通过的案例默认不可见（常驻回归 `pinned` 除外） |
+| `get_skill_content` | `skill`、`rev?`、`path?` | 读取 Skill 的文件目录树及指定文件内容（默认 `SKILL.md`），供外部 Agent 理解并优化 Skill |
+| `add_skill_case` | `skill`、`polarity`、`title`、`input`、`actual_output?`、`expected?`、`feedback?`、`tags?`、`pinned?` | 为 Skill 收集一条正面或负面案例 |
+| `update_skill_files` | `skill`、`files`、`delete_paths?`、`base_rev?`、`message?` | 对可写 Skill 应用增量文件更新，自动重新打包校验并生成不可变新修订 `r(N+1)` |
+| `verify_skill_cases` | `skill`、`mode?`、`target_rev?`、`results?`、`version?`、`evaluators?`、`wait?` | 针对优化后的 Skill 修订执行验证：`eval` 模式用案例自动跑评测并回写；`report` 模式直接上报验证结果。通过后在后续版本自动不可见 |
+| `reopen_skill_case` | `case_id`、`rev?`、`reason?` | 重新打开已测试通过的案例，使其在当前及后续版本恢复可见 |
 
 约定：
 

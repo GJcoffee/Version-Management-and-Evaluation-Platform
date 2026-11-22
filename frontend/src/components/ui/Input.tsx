@@ -2,8 +2,8 @@ import { forwardRef, type InputHTMLAttributes, type TextareaHTMLAttributes } fro
 import { cn } from '@/lib/cn'
 
 const base =
-  'w-full rounded-md border border-input bg-background px-2.5 text-sm text-foreground placeholder:text-muted-foreground ' +
-  'transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring ' +
+  'w-full rounded-lg border border-input/90 bg-card px-2.5 text-sm text-foreground shadow-xs placeholder:text-muted-foreground/75 ' +
+  'transition-all duration-150 hover:border-muted-foreground/40 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/25 ' +
   'disabled:cursor-not-allowed disabled:opacity-50 read-only:bg-muted/50'
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -20,7 +20,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
     <input
       ref={ref}
       aria-invalid={invalid || undefined}
-      className={cn(base, 'h-8', mono && 'font-mono text-xs', invalid && 'border-danger focus-visible:ring-danger', className)}
+      className={cn(
+        base,
+        'h-8',
+        mono && 'font-mono text-xs',
+        invalid && 'border-danger focus-visible:border-danger focus-visible:ring-danger/25',
+        className,
+      )}
       {...props}
     />
   )
@@ -40,7 +46,13 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       ref={ref}
       rows={rows}
       aria-invalid={invalid || undefined}
-      className={cn(base, 'min-h-16 py-1.5', mono && 'font-mono text-xs', invalid && 'border-danger focus-visible:ring-danger', className)}
+      className={cn(
+        base,
+        'min-h-16 py-1.5',
+        mono && 'font-mono text-xs',
+        invalid && 'border-danger focus-visible:border-danger focus-visible:ring-danger/25',
+        className,
+      )}
       {...props}
     />
   )
@@ -65,8 +77,8 @@ export function Field({
   htmlFor?: string
 }) {
   return (
-    <div className={cn('space-y-1', className)}>
-      <label htmlFor={htmlFor} className="block text-xs font-medium text-foreground">
+    <div className={cn('space-y-1.5', className)}>
+      <label htmlFor={htmlFor} className="block text-xs font-medium text-foreground/90">
         {label}
         {required && <span className="ml-0.5 text-danger">*</span>}
       </label>
@@ -74,7 +86,7 @@ export function Field({
       {error ? (
         <p className="text-xs text-danger">{error}</p>
       ) : hint ? (
-        <p className="text-xs text-muted-foreground">{hint}</p>
+        <p className="text-xs leading-relaxed text-muted-foreground">{hint}</p>
       ) : null}
     </div>
   )

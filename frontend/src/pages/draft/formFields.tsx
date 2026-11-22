@@ -20,20 +20,24 @@ export function Section({
 }) {
   const [open, setOpen] = useState(defaultOpen)
   return (
-    <section className="rounded-lg border border-border bg-card">
+    <section className="overflow-hidden rounded-xl border border-border/85 bg-card shadow-xs">
       <button
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center justify-between gap-2 px-3 py-2 text-left"
+        className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left transition-colors hover:bg-muted/40"
       >
-        <span>
-          <span className="text-sm font-semibold">{title}</span>
-          {description && <span className="ml-2 text-xs text-muted-foreground">{description}</span>}
+        <span className="flex items-center gap-2">
+          <span className="text-[13px] font-semibold tracking-tight">{title}</span>
+          {description && (
+            <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+              {description}
+            </span>
+          )}
         </span>
-        <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform', !open && '-rotate-90')} />
+        <ChevronDown className={cn('h-4 w-4 text-muted-foreground transition-transform duration-150', !open && '-rotate-90')} />
       </button>
-      {open && <div className="space-y-3 border-t border-border px-3 py-3">{children}</div>}
+      {open && <div className="space-y-3 border-t border-border/80 px-3.5 py-3.5">{children}</div>}
     </section>
   )
 }

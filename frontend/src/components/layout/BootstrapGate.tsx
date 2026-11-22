@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Sparkles } from 'lucide-react'
 import { bootstrap, ApiError } from '@/api/client'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Spinner'
@@ -28,18 +29,26 @@ export function BootstrapGate({ children }: { children: ReactNode }) {
 
   if (state.kind === 'ready') return <>{children}</>
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 bg-background text-foreground">
+    <div className="flex h-full flex-col items-center justify-center gap-4 bg-background px-6 text-foreground">
+      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary to-primary/75 text-primary-foreground shadow-elevated ring-1 ring-inset ring-white/20">
+        <Sparkles className="h-5 w-5" />
+      </div>
       {state.kind === 'loading' ? (
-        <>
-          <Spinner className="h-6 w-6" />
-          <p className="text-sm text-muted-foreground">正在连接服务…</p>
-        </>
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+            <Spinner className="h-4 w-4 text-primary" />
+            <span>正在连接 EvalP 服务…</span>
+          </div>
+          <p className="text-xs text-muted-foreground">正在初始化会话与工作空间</p>
+        </div>
       ) : (
-        <>
-          <p className="text-sm font-medium">无法连接到 EvalP 服务</p>
-          <p className="max-w-md text-center text-xs text-muted-foreground">{state.message}</p>
-          <Button onClick={() => run()}>重试</Button>
-        </>
+        <div className="flex max-w-md flex-col items-center gap-2.5 rounded-xl border border-border bg-card p-6 text-center shadow-card">
+          <p className="text-sm font-semibold">无法连接到 EvalP 服务</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">{state.message}</p>
+          <Button className="mt-1" onClick={() => run()}>
+            重试
+          </Button>
+        </div>
       )}
     </div>
   )

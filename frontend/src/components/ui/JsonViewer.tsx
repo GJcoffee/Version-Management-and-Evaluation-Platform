@@ -12,7 +12,7 @@ export interface JsonViewerProps {
 /** 可折叠的 JSON 树，等宽字体 */
 export function JsonViewer({ value, defaultExpandDepth = 1, className }: JsonViewerProps) {
   return (
-    <div className={cn('overflow-auto rounded-md bg-muted/40 p-2 font-mono text-xs leading-5', className)}>
+    <div className={cn('overflow-auto rounded-lg border border-border/70 bg-muted/35 p-3 font-mono text-xs leading-5', className)}>
       <Node name={null} value={value} depth={0} expandDepth={defaultExpandDepth} last />
     </div>
   )

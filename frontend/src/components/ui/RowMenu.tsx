@@ -38,7 +38,7 @@ export function RowMenu({ items, label = '更多操作', testId }: { items: RowM
       <Button
         size="icon"
         variant="ghost"
-        className="h-8 w-8"
+        className="h-7 w-7"
         aria-label={label}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -48,7 +48,10 @@ export function RowMenu({ items, label = '更多操作', testId }: { items: RowM
         <MoreHorizontal className="h-4 w-4" />
       </Button>
       {open && (
-        <div role="menu" className="absolute right-0 z-20 mt-1 min-w-40 rounded-md border bg-card p-1 shadow-md">
+        <div
+          role="menu"
+          className="absolute right-0 z-20 mt-1.5 min-w-44 rounded-xl border border-border/90 bg-card/95 p-1 shadow-popover backdrop-blur-md animate-panel-in"
+        >
           {items.map((item) => (
             <button
               key={item.label}
@@ -61,8 +64,8 @@ export function RowMenu({ items, label = '更多操作', testId }: { items: RowM
                 item.onSelect()
               }}
               className={cn(
-                'flex w-full items-center gap-2 whitespace-nowrap rounded px-2 py-1.5 text-left text-sm hover:bg-muted disabled:pointer-events-none disabled:opacity-50',
-                item.danger && 'text-danger',
+                'flex w-full items-center gap-2 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-left text-[13px] transition-colors hover:bg-accent disabled:pointer-events-none disabled:opacity-50',
+                item.danger ? 'text-danger hover:bg-danger/10' : 'text-foreground',
               )}
             >
               {item.icon}

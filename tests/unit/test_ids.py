@@ -20,6 +20,8 @@ def test_all_prefixes_from_design():
         "job",
         "mig",
         "acc",
+        "skc",
+        "skv",
     }
     assert set(PREFIXES) == expected
 

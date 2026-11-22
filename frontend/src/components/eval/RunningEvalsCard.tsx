@@ -18,13 +18,17 @@ export function RunningEvalsCard() {
     <Card data-testid="running-evals">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <FlaskConical className="h-4 w-4 text-muted-foreground" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-md bg-muted/80 text-muted-foreground ring-1 ring-inset ring-border/70">
+            <FlaskConical className="h-3.5 w-3.5" />
+          </span>
           正在运行的评测
         </CardTitle>
-        <IncludeArchivedToggle includeArchived={includeArchived} setIncludeArchived={setIncludeArchived} label="包括已归档评测" />
-        <Link to="/evals" className="text-xs text-primary hover:underline">
-          全部评测
-        </Link>
+        <div className="flex items-center gap-3">
+          <IncludeArchivedToggle includeArchived={includeArchived} setIncludeArchived={setIncludeArchived} label="包括已归档评测" />
+          <Link to="/evals" className="text-xs font-medium text-primary hover:underline">
+            全部评测
+          </Link>
+        </div>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -32,10 +36,13 @@ export function RunningEvalsCard() {
         ) : runs.length === 0 ? (
           <EmptyState icon={FlaskConical} title="没有正在运行的评测" description="在 Agent 的版本列表中点击“评测”即可发起。" className="py-6" />
         ) : (
-          <ul className="divide-y divide-border">
+          <ul className="-mx-2 divide-y divide-border/60">
             {runs.map((r) => (
               <li key={r.id}>
-                <Link to={`/evals/${r.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 px-1 py-2 text-sm hover:bg-accent/60">
+                <Link
+                  to={`/evals/${r.id}`}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-2.5 py-2.5 text-sm transition-colors hover:bg-muted/50"
+                >
                   <span className="min-w-0 max-w-64 truncate font-medium">{runTitle(r)}</span>
                   <EvalStatusBadge status={r.status} />
                   <span className="font-mono text-xs text-muted-foreground">

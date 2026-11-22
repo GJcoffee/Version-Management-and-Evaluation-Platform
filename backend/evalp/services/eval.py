@@ -1487,6 +1487,7 @@ class EvalService:
         if done:
             self._started_runs.discard(run_id)
             self.scheduler.group_changed(run_id)
+            await self._sync_skill_cases(run_id)
             await self._publish_status(run_id, with_stats=True)
             log.info("eval.finished", run_id=run_id)
 
@@ -1495,7 +1496,17 @@ class EvalService:
             run = await s.get(EvalRun, run_id)
             if run is not None and run.status in TERMINAL_RUN_STATUSES:
                 run.stats = await self._compute_stats(s, run)
+        await self._sync_skill_cases(run_id)
         await self._publish_status(run_id, with_stats=True)
+
+    async def _sync_skill_cases(self, run_id: str) -> None:
+        """若本评测由 Skill 案例验证发起，则自动回写各案例的通过状态。"""
+        try:
+            from evalp.services.skill_case import SkillCaseService
+
+            await self.ctx.svc(SkillCaseService).sync_eval_run_verifications(run_id)
+        except Exception as exc:  # pragma: no cover - 不阻塞正常评测收尾
+            log.warning("skill_case.eval_sync_failed", run_id=run_id, error=str(exc))
 
     # ================================================================ 生命周期操作
 

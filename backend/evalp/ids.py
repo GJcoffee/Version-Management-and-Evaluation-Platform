@@ -25,6 +25,8 @@ PREFIXES: dict[str, str] = {
     "job": "Job",
     "mig": "AdapterBindingMigration",
     "acc": "PlatformAccount",
+    "skc": "SkillCase",
+    "skv": "SkillCaseVerification",
 }
 
 _lock = threading.Lock()

@@ -54,6 +54,9 @@ run_eval（baseline 对比）-> get_eval_report / get_eval_compare 查看失败�
 其他：list_agents / get_draft / update_draft（直接改服务端草稿）、
 list_assets / upsert_asset / import_dataset、
 get_eval_status（评测进度）、get_session / replay_session / compare_sessions（会话查看、重放与对比）。
+Skill 案例优化闭环：list_skill_cases 拉取当前版本可见的正负面案例 -> get_skill_content 读取内容 ->
+update_skill_files 增量提交新修订 r(N+1) -> verify_skill_cases 执行评测或上报验证结果；
+测试通过的案例在 r(N+1) 标为已通过，r(N+2)+ 起默认不可见（常驻除外），回归时可用 reopen_skill_case。
 轮间 JSON 处理：list_middlewares 查看配置；chat 的 middlewares 按轮启用 json_artifact，
 将上一轮 JSON 产物与本轮指令合并后传给 agent；多个链接先用 get_artifact_candidates 查询并选择。
 run_eval 的 turn_middlewares 按轮号（从1开始）配置输入与输出处理器：
@@ -1105,6 +1108,371 @@ def build_server(
             group, alignment = await actions.compare_sessions(c, left, right)
             return render.render_alignment(
                 group, alignment, max_turns=max_turns, web_url=f"{c.base_url}/compare/{group['id']}"
+            )
+
+    # ------------------------------------------------------------------ Skill 正负面案例与优化闭环
+
+    async def _resolve_skill_id(c: EvalpClient, skill: str) -> dict[str, Any]:
+        """支持传入 Skill 的 asset_id（ast_…）或名称，返回资产 DTO。"""
+        ref = skill.strip()
+        if ref.startswith("ast_"):
+            return await c.get(f"/assets/{ref}")
+        name = ref.removeprefix("skill/")
+        page = await c.get("/assets", params={"kind": "skill", "q": name, "limit": 50})
+        for item in page.get("items", []):
+            if item.get("name") == name or item.get("display_name") == name:
+                return item
+        raise ToolError(f"找不到名为 {skill!r} 的 Skill 资产，请先用 list_assets(kind='skill') 查看。")
+
+    @mcp.tool()
+    @_guard
+    async def list_skill_cases(
+        skill: Annotated[str, Field(description="Skill 名称或 asset_id（ast_…）")],
+        rev: Annotated[int | None, Field(ge=1, description="按哪个修订号视角查看；省略取最新修订")] = None,
+        polarity: Annotated[
+            Literal["positive", "negative"] | None,
+            Field(description="只看正面（positive）或负面（negative）案例"),
+        ] = None,
+        include_resolved: Annotated[
+            bool, Field(description="是否包含在更早版本已测试通过的隐藏历史案例，默认 false")
+        ] = False,
+        unresolved_only: Annotated[
+            bool, Field(description="仅返回尚未在当前修订通过的待处理案例（含常驻回归），优化时建议开启")
+        ] = False,
+        limit: Annotated[int, Field(ge=1, le=100, description="最多列出多少条案例")] = 30,
+    ) -> str:
+        """获取 Skill 在指定修订下可见的正/负面案例（已在早期版本测试通过的案例默认不可见）。"""
+        async with env.client(env.project()) as c:
+            asset = await _resolve_skill_id(c, skill)
+            vis = "all" if include_resolved else ("unresolved" if unresolved_only else "active")
+            data = await c.get(
+                f"/assets/{asset['id']}/cases",
+                params={"rev": rev, "polarity": polarity, "visibility": vis},
+            )
+            cnt = data.get("counts") or {}
+            items = (data.get("items") or [])[:limit]
+            lines = [
+                f"## Skill 案例 · `{data['asset_name']}` "
+                f"(查看 r{data['rev']} / 最新 r{data['latest_rev']})\n",
+                (
+                    f"- 活跃可见: {cnt.get('active', 0)}（负面 {cnt.get('negative', 0)} · "
+                    f"正面 {cnt.get('positive', 0)} · 待处理 {cnt.get('open', 0)} · "
+                    f"本版已通过 {cnt.get('passed_in_rev', 0)} · 早期已隐藏 {cnt.get('hidden_resolved', 0)}）"
+                ),
+                f"- Web UI: {c.base_url}/assets/{asset['id']}",
+                "",
+            ]
+            if not items:
+                lines.append("当前修订下没有匹配的可见案例。")
+                return "\n".join(lines)
+            for it in items:
+                pol = "负面" if it["polarity"] == "negative" else "正面"
+                pin = " · 常驻回归" if it.get("pinned") else ""
+                st_map = {
+                    "open": "待处理",
+                    "passed_in_rev": f"已在 r{it.get('resolved_at_rev')} 通过",
+                    "hidden_resolved": f"已于 r{it.get('resolved_at_rev')} 通过（历史）",
+                    "pinned_passed": f"常驻标杆（最近通过 r{it.get('resolved_at_rev')}）",
+                }
+                st = st_map.get(it.get("view_status", "open"), it.get("view_status", ""))
+                turns = (it.get("input") or {}).get("turns") or []
+                inp_text = " / ".join(str(t) for t in turns)
+                lines.append(f"### [{pol}] {it['title']} (`{it['id']}`)")
+                lines.append(f"- 状态: {st}{pin} · 收集于 r{it['created_at_rev']}")
+                if it.get("tags"):
+                    lines.append(f"- 标签: {', '.join(it['tags'])}")
+                lines.append(f"- 输入: {render.truncate(inp_text, 400)}")
+                if it.get("actual_output"):
+                    lines.append(f"- 实际输出: {render.truncate(it['actual_output'], 400)}")
+                if it.get("expected") is not None:
+                    lines.append(f"- 期望: {render.truncate(it['expected'], 400)}")
+                if it.get("feedback"):
+                    lines.append(f"- 反馈 / 优化建议: {render.truncate(it['feedback'], 500)}")
+                if it.get("rubric") is not None:
+                    lines.append(f"- 评分标准: {render.truncate(it['rubric'], 300)}")
+                lv = it.get("latest_verification")
+                if lv:
+                    summary_part = (
+                        f" · {render.truncate(lv.get('summary') or '', 180)}"
+                        if lv.get("summary")
+                        else ""
+                    )
+                    lines.append(
+                        f"- 最近验证: r{lv['asset_rev']} -> `{lv['status']}` ({lv['mode']}){summary_part}"
+                    )
+                lines.append("")
+            total_items = len(data.get("items") or [])
+            if total_items > limit:
+                lines.append(
+                    f"……另有 {total_items - limit} 条未展开，可调大 limit 或按 polarity 筛选。"
+                )
+            return "\n".join(lines)
+
+    @mcp.tool()
+    @_guard
+    async def get_skill_content(
+        skill: Annotated[str, Field(description="Skill 名称或 asset_id（ast_…）")],
+        rev: Annotated[int | None, Field(ge=1, description="修订号；省略取最新修订")] = None,
+        path: Annotated[
+            str | None, Field(description="要读取的包内文件相对路径；省略默认读取 SKILL.md")
+        ] = None,
+    ) -> str:
+        """读取 Skill 的目录结构与指定文件内容（默认读取 SKILL.md），便于外部 Agent 理解并优化 Skill。"""
+        async with env.client(env.project()) as c:
+            asset = await _resolve_skill_id(c, skill)
+            rev_str = str(rev) if rev is not None else "latest"
+            detail = await c.get(f"/assets/{asset['id']}/revisions/{rev_str}")
+            rev_id = detail["id"]
+            rev_num = detail["rev"]
+            fmt = (detail.get("meta") or {}).get("format") or "text"
+            lines = [
+                f"## Skill 内容 · `{asset['name']}` @ r{rev_num} (`{rev_id}`)\n",
+                f"- asset_id: `{asset['id']}` · 格式: `{fmt}`",
+            ]
+            if fmt == "skill_package":
+                tree = await c.get(f"/assets/revisions/{rev_id}/skill/tree")
+                entries = tree.get("entries") or []
+                file_paths = [e["path"] for e in entries if e.get("type") == "file"]
+                preview_paths = ", ".join(f"`{p}`" for p in file_paths[:40])
+                lines.append(f"- 文件列表（{len(file_paths)} 个）: {preview_paths}")
+                target_path = path or tree.get("default_path") or (file_paths[0] if file_paths else None)
+                if target_path:
+                    finfo = await c.get(
+                        f"/assets/revisions/{rev_id}/skill/file",
+                        params={"path": target_path},
+                    )
+                    lines.append(f"\n### 文件 `{finfo['path']}` ({finfo['size']} B)\n")
+                    if finfo.get("content_available"):
+                        lines.append(f"```markdown\n{finfo.get('content') or ''}\n```")
+                    else:
+                        lines.append("（二进制或超大文件，无法以文本预览）")
+            else:
+                lines.append("\n### 正文内容\n")
+                if detail.get("content_available"):
+                    lines.append(f"```markdown\n{detail.get('content') or ''}\n```")
+                else:
+                    lines.append("（内容不可文本预览）")
+            lines.append(f"\nWeb UI: {c.base_url}/assets/{asset['id']}?rev={rev_num}")
+            return "\n".join(lines)
+
+    @mcp.tool()
+    @_guard
+    async def add_skill_case(
+        skill: Annotated[str, Field(description="Skill 名称或 asset_id（ast_…）")],
+        polarity: Annotated[
+            Literal["positive", "negative"],
+            Field(description="positive（正面）或 negative（负面）"),
+        ],
+        title: Annotated[str, Field(description="案例简短标题，概括场景或问题")],
+        input: Annotated[str | list[str], Field(description="用户输入（单轮字符串或多轮字符串数组）")],
+        actual_output: Annotated[str | None, Field(description="当前实际输出（可选）")] = None,
+        expected: Annotated[Any, Field(description="期望输出或期望行为（可选）")] = None,
+        feedback: Annotated[str | None, Field(description="问题分析、负面原因或正面亮点说明（可选）")] = None,
+        rubric: Annotated[Any, Field(description="用于 LLM 评审的评分准则（可选）")] = None,
+        tags: Annotated[list[str] | None, Field(description="分类标签列表（可选）")] = None,
+        pinned: Annotated[
+            bool,
+            Field(description="是否设为常驻回归标杆（测通后仍在后续版本保留），默认 false"),
+        ] = False,
+        rev: Annotated[int | None, Field(ge=1, description="关联的 Skill 修订号；省略取最新修订")] = None,
+        source_session_id: Annotated[str | None, Field(description="来源会话 id（可选）")] = None,
+        source_turn_id: Annotated[str | None, Field(description="来源轮次 id（可选）")] = None,
+    ) -> str:
+        """为 Skill 收集一条正面或负面案例，供后续优化与测试闭环使用。"""
+        async with env.client(env.project()) as c:
+            asset = await _resolve_skill_id(c, skill)
+            source: dict[str, Any] = {"kind": "mcp"}
+            if source_session_id:
+                source["session_id"] = source_session_id
+            if source_turn_id:
+                source["turn_id"] = source_turn_id
+            out = await c.post(
+                f"/assets/{asset['id']}/cases",
+                {
+                    "polarity": polarity,
+                    "title": title,
+                    "input": input,
+                    "actual_output": actual_output,
+                    "expected": expected,
+                    "feedback": feedback,
+                    "rubric": rubric,
+                    "tags": tags or [],
+                    "pinned": pinned,
+                    "rev": rev,
+                    "source": source,
+                },
+            )
+            pol = "负面" if out["polarity"] == "negative" else "正面"
+            return (
+                f"## 已收集 Skill {pol}案例\n\n"
+                f"- case_id: `{out['id']}` · 标题: {out['title']}\n"
+                f"- 所属 Skill: `{asset['name']}`（收集于 r{out['created_at_rev']}）\n"
+                f"- Web UI: {c.base_url}/assets/{asset['id']}"
+            )
+
+    @mcp.tool()
+    @_guard
+    async def update_skill_files(
+        skill: Annotated[str, Field(description="Skill 名称或 asset_id（ast_…）")],
+        files: Annotated[
+            dict[str, str],
+            Field(
+                description="要新增或修改的包内文件：{相对路径: 完整 UTF-8 文本}，"
+                "如 {'my-skill/SKILL.md': '...'}"
+            ),
+        ],
+        delete_paths: Annotated[
+            list[str] | None, Field(description="要删除的文件相对路径列表（可选）")
+        ] = None,
+        base_rev: Annotated[int | None, Field(ge=1, description="基于哪个修订号修改；省略取最新修订")] = None,
+        message: Annotated[str | None, Field(description="本次优化的修订说明")] = None,
+    ) -> str:
+        """基于现有 Skill 修订增量更新文件，自动重新打包校验并生成新的不可变修订 r(N+1)。
+
+        若 Skill 受 snapshot_readonly 保护，会返回明确说明，需在源平台更新并推送新快照。
+        """
+        async with env.client(env.project()) as c:
+            asset = await _resolve_skill_id(c, skill)
+            out = await c.post(
+                f"/assets/{asset['id']}/skill-files",
+                {
+                    "files": files,
+                    "delete_paths": delete_paths or [],
+                    "base_rev": base_rev,
+                    "message": message,
+                },
+            )
+            r = out["revision"]
+            head = (
+                f"Skill `{asset['name']}` 内容与已有修订 r{r['rev']} 相同，未创建新修订"
+                if out.get("existed")
+                else f"Skill `{asset['name']}` 已生成新修订 r{r['rev']}"
+            )
+            return (
+                f"## {head}\n\n"
+                f"- asset_id: `{asset['id']}` · revision_id: `{r['id']}` · 大小 {r['size']} B\n"
+                f"- 下一步：调用 `verify_skill_cases(skill={asset['name']!r}, "
+                f"target_rev={r['rev']}, ...)` 验证优化效果；"
+                f"测试通过的案例在 r{r['rev'] + 1} 起默认不可见。\n"
+                f"- Web UI: {c.base_url}/assets/{asset['id']}?rev={r['rev']}"
+            )
+
+    @mcp.tool()
+    @_guard
+    async def verify_skill_cases(
+        skill: Annotated[str, Field(description="Skill 名称或 asset_id（ast_…）")],
+        mode: Annotated[
+            Literal["eval", "report"],
+            Field(
+                description="eval：把当前待处理案例转为评测集并运行指定 Agent 版本（评测结束后自动回写）；"
+                "report：直接上报测试验证结果（适用于外部自测或只读快照 Skill）"
+            ),
+        ] = "report",
+        target_rev: Annotated[
+            int | None, Field(ge=1, description="被验证的 Skill 修订号；省略取最新修订")
+        ] = None,
+        results: Annotated[
+            list[dict[str, Any]] | None,
+            Field(
+                description="mode='report' 时必填：[{case_id, status: 'passed'|'failed'|'error', "
+                "score?, summary?, session_id?}]"
+            ),
+        ] = None,
+        case_ids: Annotated[
+            list[str] | None,
+            Field(description="mode='eval' 时限定只测这些 case_id；省略测全部待处理案例"),
+        ] = None,
+        version: Annotated[
+            str | None,
+            Field(description="mode='eval' 时必填：待测 Agent 版本（如 agent:v2 或 ver_…）"),
+        ] = None,
+        evaluators: Annotated[
+            list[dict[str, Any]] | None,
+            Field(description="mode='eval' 时可选的评估器配置数组"),
+        ] = None,
+        repeats: Annotated[
+            int, Field(ge=1, le=20, description="mode='eval' 时每条案例重复次数")
+        ] = 1,
+        environment: Annotated[
+            Literal["production", "test"] | None, Field(description="适配器环境（可选）")
+        ] = None,
+        wait: Annotated[
+            bool, Field(description="mode='eval' 时是否等待评测完成并返回验证结论，默认 true")
+        ] = True,
+    ) -> str:
+        """验证 Skill 优化后的新修订；测试通过的案例将标记为在该修订解决，在后续版本中默认不可见。"""
+        async with env.client(env.project()) as c:
+            asset = await _resolve_skill_id(c, skill)
+            out = await c.post(
+                f"/assets/{asset['id']}/cases/verify",
+                {
+                    "mode": mode,
+                    "target_rev": target_rev,
+                    "results": results or [],
+                    "source": "mcp",
+                    "case_ids": case_ids,
+                    "version": version,
+                    "evaluators": evaluators,
+                    "repeats": repeats,
+                    "environment": environment,
+                },
+            )
+            t_rev = out["target_rev"]
+            if mode == "report":
+                lines = [
+                    f"## 已记录验证结果 · `{asset['name']}` @ r{t_rev}\n",
+                    f"- 通过: {out['passed']} · 未通过: {out['failed']} · 出错: {out['errors']}",
+                    f"- 测试通过的案例已在 r{t_rev} 闭环，在后续版本（r{t_rev + 1}+）中默认不可见。",
+                    f"- Web UI: {c.base_url}/assets/{asset['id']}?rev={t_rev}",
+                ]
+                return "\n".join(lines)
+
+            run_id = out["eval_run_id"]
+            lines = [
+                f"## 已发起 Skill 案例验证评测 · `{asset['name']}` @ r{t_rev}\n",
+                f"- eval_run_id: `{run_id}` · 案例数: {out['case_count']} · 数据集: `{out['dataset_ref']}`",
+                f"- 评测报告: {c.base_url}/evals/{run_id}",
+            ]
+            if not wait:
+                lines.append(
+                    "\n评测在后台运行，完成后会自动回写案例状态；"
+                    "可用 `get_eval_status` 或 `list_skill_cases` 查看结果。"
+                )
+                return "\n".join(lines)
+            run_data, _ = await actions.wait_eval(
+                c, run_id, interval=env.poll_interval, timeout=env.wait_timeout
+            )
+            # 再次查询最新案例统计，呈现回写后的闭环结果
+            after = await c.get(
+                f"/assets/{asset['id']}/cases",
+                params={"rev": t_rev, "visibility": "active"},
+            )
+            cnt = after.get("counts") or {}
+            lines.append(f"- 评测终态: `{run_data.get('status')}`")
+            lines.append(
+                f"- r{t_rev} 回写结果：本版已通过 {cnt.get('passed_in_rev', 0)} · "
+                f"仍待处理 {cnt.get('open', 0)}"
+            )
+            return "\n".join(lines)
+
+    @mcp.tool()
+    @_guard
+    async def reopen_skill_case(
+        case_id: Annotated[str, Field(description="要重新打开的案例 id（skc_…）")],
+        rev: Annotated[int | None, Field(ge=1, description="发现回归的修订号；省略取最新修订")] = None,
+        reason: Annotated[str | None, Field(description="重开原因（如后续版本出现回归）")] = None,
+    ) -> str:
+        """重新打开已测试通过的 Skill 案例，使其在当前及后续版本再次可见。"""
+        async with env.client(env.project()) as c:
+            out = await c.post(
+                f"/skill-cases/{case_id}/reopen",
+                {"rev": rev, "reason": reason, "mode": "mcp"},
+            )
+            return (
+                f"## 已重新打开案例 `{out['id']}`\n\n"
+                f"- 标题: {out['title']}\n"
+                f"- 当前状态: 待处理（重新对当前及后续版本可见）\n"
+                f"- Web UI: {c.base_url}/assets/{out['asset_id']}"
             )
 
     return mcp

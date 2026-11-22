@@ -52,8 +52,8 @@ export function IdText({ value, short = true, className }: IdTextProps) {
       title={`${value}（点击复制）`}
       onClick={onCopy}
       className={cn(
-        'inline-block max-w-full cursor-copy truncate rounded bg-muted px-1 py-0.5 align-middle font-mono text-xs text-muted-foreground',
-        'hover:bg-accent hover:text-foreground',
+        'inline-block max-w-full cursor-copy truncate rounded-md border border-border/70 bg-muted/70 px-1.5 py-0.5 align-middle font-mono text-[11px] text-muted-foreground transition-colors',
+        'hover:border-border hover:bg-accent hover:text-foreground',
         className,
       )}
     >

@@ -30,16 +30,35 @@ export function EnvironmentSwitch({ selectable, environment, onChange, compact }
   compact?: boolean
 }) {
   if (!selectable) return null
-  return <div className={compact ? 'flex items-center gap-2' : 'space-y-1'} data-testid="environment-switch">
-    <p className={compact ? 'text-xs text-muted-foreground' : 'text-sm font-medium'}>适配器环境</p>
-    <div role="radiogroup" aria-label="适配器环境" className="inline-flex overflow-hidden rounded-md border border-input">
-      {(['production', 'test'] as const).map((name) => <label key={name}
-        className={`cursor-pointer px-3 py-1 text-sm ${environment === name ? 'bg-primary text-primary-foreground' : 'hover:bg-accent'}`}>
-        <input type="radio" name="adapter-environment" className="sr-only" checked={environment === name}
-          onChange={() => onChange(name)} />
-        {ENVIRONMENT_LABEL[name]}
-      </label>)}
+  return (
+    <div className={compact ? 'flex items-center gap-2' : 'space-y-1.5'} data-testid="environment-switch">
+      <p className={compact ? 'text-xs text-muted-foreground' : 'text-xs font-medium text-foreground/90'}>适配器环境</p>
+      <div
+        role="radiogroup"
+        aria-label="适配器环境"
+        className="inline-flex rounded-lg border border-border/90 bg-muted/60 p-0.5 shadow-xs"
+      >
+        {(['production', 'test'] as const).map((name) => (
+          <label
+            key={name}
+            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
+              environment === name
+                ? 'bg-card text-foreground shadow-xs ring-1 ring-border/70'
+                : 'text-muted-foreground hover:text-foreground'
+            }`}
+          >
+            <input
+              type="radio"
+              name="adapter-environment"
+              className="sr-only"
+              checked={environment === name}
+              onChange={() => onChange(name)}
+            />
+            {ENVIRONMENT_LABEL[name]}
+          </label>
+        ))}
+      </div>
+      {!compact && <p className="text-xs text-muted-foreground">默认使用生产；只有验证适配器改动时才选测试。</p>}
     </div>
-    {!compact && <p className="text-xs text-muted-foreground">默认使用生产；只有验证适配器改动时才选测试。</p>}
-  </div>
+  )
 }

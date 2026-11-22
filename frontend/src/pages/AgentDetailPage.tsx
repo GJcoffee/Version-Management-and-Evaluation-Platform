@@ -1,4 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Bot } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import { useAgent } from '@/api/queries/agents'
 import { useVersions } from '@/api/queries/versions'
@@ -39,28 +40,45 @@ export default function AgentDetailPage() {
   const list = versions.data?.pages.flatMap((p) => p.items) ?? []
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
-      <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-lg font-semibold">{a.name}</h1>
-          <Badge variant={a.kind === 'config' ? 'info' : 'warning'}>{KIND_LABEL[a.kind]}</Badge>
-          {a.archived && <Badge variant="secondary">已归档</Badge>}
-          {a.latest_version ? (
-            <Badge variant="outline" className="font-mono">
-              最新 v{a.latest_version.seq}
-            </Badge>
-          ) : (
-            <Badge variant="outline">未发布</Badge>
-          )}
+    <div className="mx-auto max-w-6xl space-y-5 p-6">
+      <div className="rounded-xl border border-border/85 bg-card p-5 shadow-card">
+        <div className="flex items-start gap-3.5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/20">
+            <Bot className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground">{a.name}</h1>
+              <Badge variant={a.kind === 'config' ? 'info' : 'warning'}>{KIND_LABEL[a.kind]}</Badge>
+              {a.archived && <Badge variant="secondary">已归档</Badge>}
+              {a.latest_version ? (
+                <Badge variant="outline" className="font-mono">
+                  最新 v{a.latest_version.seq}
+                </Badge>
+              ) : (
+                <Badge variant="outline">未发布</Badge>
+              )}
+            </div>
+            {a.description && <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{a.description}</p>}
+          </div>
         </div>
-        {a.description && <p className="mt-1 text-sm text-muted-foreground">{a.description}</p>}
       </div>
 
       <Tabs value={tab} onValueChange={(v) => setSp({ tab: v }, { replace: true })}>
         <TabsList>
           <TabsTrigger value="assets">资产</TabsTrigger>
           <TabsTrigger value="drafts">草稿</TabsTrigger>
-          <TabsTrigger value="versions" badge={list.length ? <span className="text-xs text-muted-foreground">{list.length}{versions.hasNextPage ? '+' : ''}</span> : undefined}>
+          <TabsTrigger
+            value="versions"
+            badge={
+              list.length ? (
+                <span className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted-foreground">
+                  {list.length}
+                  {versions.hasNextPage ? '+' : ''}
+                </span>
+              ) : undefined
+            }
+          >
             版本
           </TabsTrigger>
           <TabsTrigger value="sessions">会话</TabsTrigger>

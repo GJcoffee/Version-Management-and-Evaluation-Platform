@@ -174,16 +174,16 @@ export default function VersionDiffPage() {
   )
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
+    <div className="flex h-full min-h-0 flex-col bg-background">
       {/* 顶部：版本选择 + summary */}
-      <div className="flex shrink-0 flex-wrap items-center gap-3 border-b border-border px-4 py-2.5">
-        <Link to={`/agents/${id}?tab=versions`} className="text-sm font-semibold hover:underline">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5 border-b border-border/80 bg-card/85 px-5 py-2.5 backdrop-blur-sm">
+        <Link to={`/agents/${id}?tab=versions`} className="text-sm font-semibold tracking-tight hover:text-primary hover:underline">
           {agent.data?.name ?? id}
         </Link>
-        <span className="text-muted-foreground">/</span>
+        <span className="text-muted-foreground/60">/</span>
         {versionSelect('left', leftId)}
-        <Button variant="ghost" size="icon" aria-label="交换左右" onClick={swap}>
-          <ArrowLeftRight className="h-4 w-4" />
+        <Button variant="outline" size="icon" aria-label="交换左右" onClick={swap}>
+          <ArrowLeftRight className="h-3.5 w-3.5" />
         </Button>
         {versionSelect('right', rightId)}
         <IncludeArchivedToggle {...filter} />
@@ -205,9 +205,9 @@ export default function VersionDiffPage() {
       ) : diff.error ? (
         <p className="p-6 text-sm text-danger">无法对比：{diff.error instanceof ApiError ? diff.error.message : String(diff.error)}</p>
       ) : (
-        <div className="grid min-h-0 flex-1 grid-cols-[18rem_minmax(0,1fr)]">
+        <div className="grid min-h-0 flex-1 grid-cols-[19rem_minmax(0,1fr)]">
           {/* 变更导航 */}
-          <nav aria-label="变更导航" className="min-h-0 overflow-y-auto border-r border-border bg-muted/20 p-2">
+          <nav aria-label="变更导航" className="min-h-0 overflow-y-auto border-r border-border/80 bg-surface/50 p-2.5">
             <button
               type="button"
               onClick={() => {
@@ -215,20 +215,20 @@ export default function VersionDiffPage() {
                 setAssetView(null)
               }}
               className={cn(
-                'mb-2 flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-sm hover:bg-accent',
-                !assetView && 'font-medium',
+                'mb-2.5 flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-[13px] transition-colors hover:bg-accent/70',
+                !assetView && 'bg-card font-medium text-foreground shadow-xs ring-1 ring-border/80',
               )}
             >
-              <FileCode2 className="h-4 w-4 text-muted-foreground" />
+              <FileCode2 className="h-4 w-4 text-primary" />
               配置（YAML 全文）
             </button>
-            {groups.length === 0 && <p className="px-2 py-4 text-center text-xs text-muted-foreground">两个版本的内容完全相同</p>}
+            {groups.length === 0 && <p className="px-2 py-6 text-center text-xs text-muted-foreground">两个版本的内容完全相同</p>}
             {groups.map((g) => (
-              <div key={g.group} className="mb-2">
-                <p className="px-2 pb-0.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <div key={g.group} className="mb-3">
+                <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80">
                   {GROUP_LABEL[g.group] ?? g.group} <span className="font-normal">({g.items.length})</span>
                 </p>
-                <ul>
+                <ul className="space-y-0.5">
                   {g.items.map((c) => {
                     const asset = assetChangeInfo(c)
                     return (
@@ -238,8 +238,8 @@ export default function VersionDiffPage() {
                           data-testid={`change-${c.path}`}
                           onClick={() => onSelect(c)}
                           className={cn(
-                            'flex w-full flex-col gap-0.5 rounded-md px-2 py-1 text-left hover:bg-accent',
-                            selected === c && 'bg-accent',
+                            'flex w-full flex-col gap-0.5 rounded-lg px-2.5 py-1.5 text-left transition-colors hover:bg-accent/70',
+                            selected === c && 'bg-card shadow-xs ring-1 ring-border/80',
                           )}
                         >
                           <span className="flex items-center gap-1.5">

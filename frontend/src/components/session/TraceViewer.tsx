@@ -197,16 +197,16 @@ export function TraceViewer({
   return (
     <div className={cn('flex min-h-0 flex-col', className)} data-testid="trace-viewer">
       {/* 工具栏：搜索 + 类型筛选 */}
-      <div className="shrink-0 space-y-1.5 border-b border-border px-3 py-2">
+      <div className="shrink-0 space-y-2 border-b border-border/80 bg-muted/15 px-3.5 py-2.5">
         <div className="relative">
-          <Search className="pointer-events-none absolute left-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="搜索步骤名称或内容…"
             aria-label="搜索 Trace"
-            className="h-7 w-full rounded-md border border-input bg-background pl-7 pr-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring"
+            className="h-7 w-full rounded-lg border border-input/90 bg-card pl-8 pr-2.5 text-xs shadow-xs outline-none transition-all focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
           />
         </div>
         <div className="flex flex-wrap items-center gap-1" role="group" aria-label="按类型筛选">
@@ -220,8 +220,8 @@ export function TraceViewer({
                 onClick={() => toggleKind(k)}
                 data-testid={`filter-${k}`}
                 className={cn(
-                  'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] transition-colors',
-                  on ? 'border-primary bg-primary/10 text-primary' : 'border-border text-muted-foreground hover:bg-accent',
+                  'inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition-colors',
+                  on ? 'border-primary/40 bg-primary/10 text-primary' : 'border-border/80 bg-card text-muted-foreground hover:bg-accent hover:text-foreground',
                 )}
               >
                 {TRACE_KIND_LABEL[k]}

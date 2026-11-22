@@ -77,7 +77,13 @@ export function MessageInput({
   }
 
   return (
-    <div className={cn('rounded-lg border border-input bg-card p-2', className)} data-testid="message-input">
+    <div
+      className={cn(
+        'rounded-xl border border-input/90 bg-card p-2.5 shadow-card transition-all duration-150 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20',
+        className,
+      )}
+      data-testid="message-input"
+    >
       {canRestore && !running && (
         <button type="button" disabled={busy}
           className="mb-2 rounded px-1 py-0.5 text-xs text-primary hover:underline disabled:opacity-50"
@@ -120,17 +126,24 @@ export function MessageInput({
             <span />
           )}
         </div>
-        {running ? (
-          <Button variant="danger" size="md" onClick={onStop} loading={stopping} disabled={!onStop} data-testid="stop-button">
-            {!stopping && <Square className="h-3.5 w-3.5 fill-current" />}
-            停止
-          </Button>
-        ) : (
-          <Button size="md" onClick={() => void send()} disabled={!canSend} loading={sending} data-testid="send-button">
-            {!sending && <SendHorizontal className="h-3.5 w-3.5" />}
-            发送
-          </Button>
-        )}
+        <div className="flex items-center gap-2.5">
+          {!running && (
+            <span className="hidden text-[11px] text-muted-foreground/75 sm:inline">
+              Enter 发送 · Shift+Enter 换行
+            </span>
+          )}
+          {running ? (
+            <Button variant="danger" size="md" onClick={onStop} loading={stopping} disabled={!onStop} data-testid="stop-button">
+              {!stopping && <Square className="h-3.5 w-3.5 fill-current" />}
+              停止
+            </Button>
+          ) : (
+            <Button size="md" onClick={() => void send()} disabled={!canSend} loading={sending} data-testid="send-button">
+              {!sending && <SendHorizontal className="h-3.5 w-3.5" />}
+              发送
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, PanelRightClose, PanelRightOpen, Variable, WifiOff } from 'lucide-react'
+import { BookmarkPlus, ChevronLeft, ChevronRight, PanelRightClose, PanelRightOpen, Variable, WifiOff } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import { sessionKeys, useCancelTurn, useRefreshTrace, useRenameSession, useSendTurn, useSession, useTurn } from '@/api/queries/sessions'
 import type { MiddlewareSelection } from '@/api/types'
@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
 import { SessionCompareActions } from '@/components/compare/SessionCompareActions'
+import { SkillCaseCollectDialog } from '@/components/SkillCaseCollectDialog'
 import {
   AdapterBadge,
   ChatPane,
@@ -110,6 +111,7 @@ function SessionView({ sessionId }: { sessionId: string }) {
   const traceTurn = stream.turns.find((t) => t.id === pinnedTurnId) ?? lastTurn
   const traceTurnIndex = traceTurn ? stream.turns.indexOf(traceTurn) + 1 : 0
   const [refreshDialogOpen, setRefreshDialogOpen] = useState(false)
+  const [collectOpen, setCollectOpen] = useState(false)
   const traceRecord = useTurn(traceTurn?.id, !!traceTurn?.ended)
   const adapterDefinitions = useAdapters()
   const rawBinding = session.adapter_snapshot?.binding
@@ -222,7 +224,7 @@ function SessionView({ sessionId }: { sessionId: string }) {
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="session-page" data-running={running || undefined}>
       {/* 顶部：标题、绑定的 agent 版本、模式、累计指标 */}
-      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border px-4 py-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-border/80 bg-card/85 px-5 py-2.5 backdrop-blur-sm">
         <div className="flex min-w-0 items-center gap-2">
           <EditableTitle value={sessionTitle(session)} onSave={onRename} />
         </div>
@@ -236,7 +238,7 @@ function SessionView({ sessionId }: { sessionId: string }) {
           </Link>
           <Link
             to={`/agents/${session.agent_id}?tab=versions`}
-            className="rounded bg-muted px-1.5 py-0.5 font-mono hover:bg-accent"
+            className="rounded-md border border-border/70 bg-muted/70 px-1.5 py-0.5 font-mono text-[11px] transition-colors hover:bg-accent"
             title={`版本 ${session.version_id}`}
             data-testid="version-link"
           >
@@ -289,6 +291,18 @@ function SessionView({ sessionId }: { sessionId: string }) {
             {llmMissing.length > 0 && `（${llmMissing.length} 轮未取得）`} · 工具 ×{metrics.tools}
           </span>
           <SessionCompareActions session={session} />
+          {traceTurn && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCollectOpen(true)}
+              title="将当前选中轮次收集为 Skill 正/负面案例"
+              data-testid="session-collect-case"
+            >
+              <BookmarkPlus className="h-3.5 w-3.5" />
+              收集案例
+            </Button>
+          )}
           <Button
             size="sm"
             variant="outline"
@@ -331,7 +345,7 @@ function SessionView({ sessionId }: { sessionId: string }) {
               setTraceOpen(true)
             }}
           />
-          <div className="shrink-0 border-t border-border bg-background px-4 py-3">
+          <div className="shrink-0 border-t border-border/80 bg-background/95 px-4 py-3 backdrop-blur-sm">
             <MessageInput
               className="mx-auto max-w-3xl"
               running={running}
@@ -350,14 +364,14 @@ function SessionView({ sessionId }: { sessionId: string }) {
             className={cn(
               'flex min-h-0 flex-col bg-card',
               narrow
-                ? 'absolute inset-x-0 bottom-0 z-20 h-[70%] border-t border-border shadow-xl'
-                : cn('shrink-0 border-l border-border', wide ? 'w-[min(60%,860px)]' : 'w-[min(42%,560px)]'),
+                ? 'absolute inset-x-0 bottom-0 z-20 h-[70%] border-t border-border shadow-elevated'
+                : cn('shrink-0 border-l border-border/80', wide ? 'w-[min(60%,860px)]' : 'w-[min(42%,560px)]'),
             )}
             aria-label="Trace"
             data-testid="trace-panel"
             data-layout={narrow ? 'drawer' : 'side'}
           >
-            <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border px-3 py-1.5">
+            <div className="flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/80 bg-muted/25 px-3.5 py-2">
               <span className="text-xs font-semibold">Trace</span>
               {traceTurn ? (
                 <>
@@ -438,6 +452,25 @@ function SessionView({ sessionId }: { sessionId: string }) {
       {refreshDialogOpen && platform && <TraceRefreshDialog platform={platform}
         environment={session.adapter_snapshot?.environment ?? 'production'}
         pending={refreshTrace.isPending} onSubmit={(options) => void onRefreshTrace(options)} onClose={() => setRefreshDialogOpen(false)} />}
+      {collectOpen && traceTurn && (
+        <SkillCaseCollectDialog
+          open={collectOpen}
+          onOpenChange={setCollectOpen}
+          preset={{
+            defaultPolarity: traceTurn.status === 'ok' ? 'negative' : 'negative',
+            title: `${sessionTitle(session)} · 第 ${traceTurnIndex} 轮`,
+            input: turnInputSummary(traceTurn) || '',
+            actualOutput: traceTurn.messages[traceTurn.messages.length - 1]?.content ?? null,
+            source: {
+              kind: 'session',
+              session_id: session.id,
+              turn_id: traceTurn.id,
+              agent_id: session.agent_id,
+              version_id: session.version_id,
+            },
+          }}
+        />
+      )}
     </div>
   )
 }

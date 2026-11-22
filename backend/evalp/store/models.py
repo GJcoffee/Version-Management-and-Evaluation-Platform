@@ -536,3 +536,66 @@ class Setting(Base):
 
     key: Mapped[str] = mapped_column(Text, primary_key=True)
     value: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+# ---------------------------------------------------------------- Skill 案例与验证
+
+
+class SkillCase(Base):
+    """Skill 正负面案例：按修订号控制可见性（测试通过当版可见，后续版本默认不可见）。"""
+
+    __tablename__ = "skill_cases"
+    __table_args__ = (
+        CheckConstraint("polarity IN ('positive','negative')", name="polarity"),
+        Index(
+            "ix_skill_cases_asset_vis",
+            "asset_id",
+            "archived",
+            "resolved_at_rev",
+            "created_at_rev",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    asset_id: Mapped[str] = mapped_column(Text, ForeignKey("assets.id"), nullable=False)
+    polarity: Mapped[str] = mapped_column(Text, nullable=False)  # positive | negative
+    title: Mapped[str] = mapped_column(Text, nullable=False)
+    input: Mapped[dict[str, Any]] = _json_col()  # {"turns":[...]}，与 EvalCase.input 同结构
+    actual_output: Mapped[str | None] = mapped_column(Text)
+    expected: Mapped[Any] = _json_col(nullable=True)
+    feedback: Mapped[str | None] = mapped_column(Text)
+    rubric: Mapped[Any] = _json_col(nullable=True)
+    tags: Mapped[list[str]] = _json_col("[]")
+    pinned: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"), default=0)
+    source: Mapped[dict[str, Any]] = _json_col("{}")
+    created_at_rev: Mapped[int] = mapped_column(Integer, nullable=False)
+    resolved_at_rev: Mapped[int | None] = mapped_column(Integer)
+    resolved_verification_id: Mapped[str | None] = mapped_column(Text)
+    resolved_at: Mapped[str | None] = mapped_column(Text)
+    archived: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"), default=0)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[str] = mapped_column(Text, nullable=False)
+
+
+class SkillCaseVerification(Base):
+    """Skill 案例在某个修订上的测试验证记录（评测自动回写、MCP 上报或人工确认）。"""
+
+    __tablename__ = "skill_case_verifications"
+    __table_args__ = (
+        CheckConstraint("status IN ('passed','failed','error','reopened')", name="status"),
+        CheckConstraint("mode IN ('eval_run','mcp','manual')", name="mode"),
+        Index("ix_skill_case_verifications_case", "case_id", "created_at"),
+    )
+
+    id: Mapped[str] = mapped_column(Text, primary_key=True)
+    case_id: Mapped[str] = mapped_column(Text, ForeignKey("skill_cases.id"), nullable=False)
+    asset_rev_id: Mapped[str] = mapped_column(Text, ForeignKey("asset_revisions.id"), nullable=False)
+    asset_rev: Mapped[int] = mapped_column(Integer, nullable=False)
+    status: Mapped[str] = mapped_column(Text, nullable=False)  # passed | failed | error | reopened
+    mode: Mapped[str] = mapped_column(Text, nullable=False)  # eval_run | mcp | manual
+    eval_run_id: Mapped[str | None] = mapped_column(Text, ForeignKey("eval_runs.id"))
+    eval_item_id: Mapped[str | None] = mapped_column(Text, ForeignKey("eval_items.id"))
+    session_id: Mapped[str | None] = mapped_column(Text, ForeignKey("sessions.id"))
+    score: Mapped[float | None] = mapped_column(Float)
+    summary: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[str] = mapped_column(Text, nullable=False)

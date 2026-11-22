@@ -100,8 +100,8 @@ export function CompareSummary({ data }: { data: EvalCompareOut }) {
           return (
             <Card key={c.key} data-testid={`count-${c.key}`}>
               <CardContent className="pt-4">
-                <div className="text-xs text-muted-foreground">{c.label}</div>
-                <div className={cn('mt-1 font-mono text-2xl font-semibold tabular-nums', n > 0 && c.tone === 'good' && 'text-success', n > 0 && c.tone === 'bad' && 'text-danger')}>
+                <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{c.label}</div>
+                <div className={cn('mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums', n > 0 && c.tone === 'good' && 'text-success', n > 0 && c.tone === 'bad' && 'text-danger')}>
                   {n}
                 </div>
               </CardContent>
@@ -110,8 +110,8 @@ export function CompareSummary({ data }: { data: EvalCompareOut }) {
         })}
         <Card data-testid="mean-delta">
           <CardContent className="pt-4">
-            <div className="text-xs text-muted-foreground">平均 Δ（分数）</div>
-            <div className={cn('mt-1 font-mono text-2xl font-semibold tabular-nums', TONE_CLASS[meanTone])}>{formatSigned(summary.mean_delta, 3)}</div>
+            <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">平均 Δ（分数）</div>
+            <div className={cn('mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums', TONE_CLASS[meanTone])}>{formatSigned(summary.mean_delta, 3)}</div>
           </CardContent>
         </Card>
       </div>

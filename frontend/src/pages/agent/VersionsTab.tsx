@@ -35,6 +35,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Field, Input } from '@/components/ui/Input'
+import { FilterBar } from '@/components/ui/PageHeader'
 import { IdText } from '@/components/ui/IdText'
 import { RelativeTime } from '@/components/ui/RelativeTime'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/Table'
@@ -163,15 +164,15 @@ export function VersionsTab({
   }
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+    <div className="space-y-3.5">
+      <FilterBar className="justify-between">
+        <div className="flex flex-wrap items-center gap-3">
           <p className="text-xs text-muted-foreground">勾选两个版本可对比（已选 {picked.length}）</p>
           {hasArchived && (
-            <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+            <label className="inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
               <input
                 type="checkbox"
-                className="h-3.5 w-3.5 accent-primary"
+                className="h-3.5 w-3.5 rounded accent-primary"
                 checked={showAll}
                 onChange={(e) => setShowAll(e.target.checked)}
                 data-testid="show-all-versions"
@@ -180,7 +181,7 @@ export function VersionsTab({
             </label>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <EnvironmentSwitch {...env} onChange={env.setEnvironment} compact />
           <Button size="sm" variant="outline" disabled={picked.length !== 2} onClick={compare}>
             <GitCompare className="h-3.5 w-3.5" />
@@ -198,7 +199,7 @@ export function VersionsTab({
             双栏对话
           </Button>
         </div>
-      </div>
+      </FilterBar>
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

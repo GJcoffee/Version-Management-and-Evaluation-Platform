@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Archive, ArchiveRestore, Bot, Plus, Search } from 'lucide-react'
+import { Archive, ArchiveRestore, Bot, Plus, Search, X } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import { useAgents, useCreateAgent, useUpdateAgent } from '@/api/queries/agents'
 import type { Agent, AgentKind } from '@/api/types'
@@ -10,6 +10,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Field, Input, Textarea } from '@/components/ui/Input'
+import { FilterBar, PageHeader } from '@/components/ui/PageHeader'
 import { RelativeTime } from '@/components/ui/RelativeTime'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
@@ -59,38 +60,68 @@ export default function AgentsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold">Agents</h1>
-          <p className="text-xs text-muted-foreground">被测的智能体：配置型（模型 + 提示词 + 工具）或代码型（HTTP / 子进程）。</p>
-        </div>
-        <Button onClick={() => setCreateOpen(true)}>
-          <Plus className="h-4 w-4" />
-          新建 Agent
-        </Button>
-      </div>
+    <div className="mx-auto max-w-6xl space-y-5 p-6">
+      <PageHeader
+        title="Agents"
+        description="被测的智能体：配置型（模型 + 提示词 + 工具）或代码型（HTTP / 子进程）。"
+        badge={
+          !isLoading && !error ? (
+            <Badge variant="secondary" className="font-mono tabular-nums">
+              {agents.length}
+            </Badge>
+          ) : undefined
+        }
+        actions={
+          <Button onClick={() => setCreateOpen(true)}>
+            <Plus className="h-4 w-4" />
+            新建 Agent
+          </Button>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-3">
+      <FilterBar>
         <div className="relative w-64">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="pl-8" placeholder="搜索名称…" aria-label="搜索 Agent" value={q} onChange={(e) => setQ(e.target.value)} />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-8 pr-7" placeholder="搜索名称…" aria-label="搜索 Agent" value={q} onChange={(e) => setQ(e.target.value)} />
+          {q && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => setQ('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
         <Select aria-label="类型" className="w-32" value={kind} onChange={(e) => setKind(e.target.value as AgentKind | '')}>
           <option value="">全部类型</option>
           <option value="config">配置型</option>
           <option value="code">代码型</option>
         </Select>
-        <label className="flex cursor-pointer items-center gap-2 text-sm">
+        <label className="flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
           <input
             type="checkbox"
-            className="h-4 w-4 accent-primary"
+            className="h-3.5 w-3.5 rounded accent-primary"
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
           />
           显示已归档
         </label>
-      </div>
+        {(q || kind) && (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="ml-auto"
+            onClick={() => {
+              setQ('')
+              setKind('')
+            }}
+          >
+            清除筛选
+          </Button>
+        )}
+      </FilterBar>
 
       {isLoading ? (
         <LoadingBlock />

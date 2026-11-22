@@ -81,7 +81,7 @@ export function Dialog({
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 sm:py-[8vh]">
       <div
-        className="fixed inset-0 bg-black/50"
+        className="fixed inset-0 bg-black/45 backdrop-blur-[2px] animate-fade-in"
         aria-hidden="true"
         onMouseDown={() => dismissible && onOpenChange(false)}
       />
@@ -93,18 +93,18 @@ export function Dialog({
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
         className={cn(
-          'relative flex max-h-[84vh] w-full flex-col rounded-lg border border-border bg-card shadow-xl outline-none',
+          'relative flex max-h-[84vh] w-full flex-col rounded-xl border border-border/90 bg-card shadow-elevated outline-none animate-panel-in',
           sizes[size],
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-3">
+        <div className="flex items-start justify-between gap-4 border-b border-border/80 px-5 py-3.5">
           <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-semibold">
+            <h2 id={titleId} className="text-[15px] font-semibold tracking-tight">
               {title}
             </h2>
             {description && (
-              <p id={descId} className="mt-0.5 text-xs text-muted-foreground">
+              <p id={descId} className="mt-1 text-xs leading-relaxed text-muted-foreground">
                 {description}
               </p>
             )}
@@ -114,14 +114,18 @@ export function Dialog({
               type="button"
               aria-label="关闭"
               onClick={() => onOpenChange(false)}
-              className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
           )}
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <div className="flex items-center justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+        {footer && (
+          <div className="flex items-center justify-end gap-2 rounded-b-xl border-t border-border/80 bg-muted/25 px-5 py-3">
+            {footer}
+          </div>
+        )}
       </div>
     </div>,
     document.body,

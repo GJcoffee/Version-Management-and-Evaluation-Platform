@@ -25,6 +25,8 @@ TOOLS = {
     "create_adapter_credential", "get_version", "set_milestone", "unarchive_version",
     "list_middlewares", "get_artifact_candidates",
     "migrate_adapter_bindings", "get_adapter_binding_migration",
+    "list_skill_cases", "get_skill_content", "add_skill_case",
+    "update_skill_files", "verify_skill_cases", "reopen_skill_case",
 }  # fmt: skip
 MOCK_API = "http://test/api/v1"
 

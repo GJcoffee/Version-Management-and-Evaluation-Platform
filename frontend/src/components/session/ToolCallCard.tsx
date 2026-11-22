@@ -80,8 +80,8 @@ export function ToolCallCard({ call, sessionId, highlighted, selected, defaultOp
       data-tool={call.name}
       data-status={call.status}
       className={cn(
-        'rounded-md border bg-card text-xs',
-        call.isError || call.status === 'error' ? 'border-danger/50' : 'border-border',
+        'overflow-hidden rounded-xl border bg-card text-xs shadow-xs transition-colors',
+        call.isError || call.status === 'error' ? 'border-danger/50' : 'border-border/85',
         highlighted && 'ring-2 ring-warning/70 ring-offset-1 ring-offset-background',
         selected && 'border-primary',
       )}
@@ -93,7 +93,7 @@ export function ToolCallCard({ call, sessionId, highlighted, selected, defaultOp
           setOpen((o) => !o)
           onSelect?.(call)
         }}
-        className="flex w-full items-center gap-2 px-2.5 py-1.5 text-left hover:bg-accent/60"
+        className="flex w-full items-center gap-2 px-3 py-2 text-left transition-colors hover:bg-muted/45"
       >
         {open ? <ChevronDown className="h-3.5 w-3.5 shrink-0" /> : <ChevronRight className="h-3.5 w-3.5 shrink-0" />}
         <StatusIcon status={call.status} />

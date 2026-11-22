@@ -35,8 +35,8 @@ const ANNOTATOR_KEY = 'evalp.annotator'
 function Block({ title, children, testId }: { title: string; children: React.ReactNode; testId?: string }) {
   return (
     <section className="space-y-1.5" data-testid={testId}>
-      <h3 className="text-xs font-semibold text-muted-foreground">{title}</h3>
-      <div className="whitespace-pre-wrap rounded-md bg-muted/50 px-3 py-2 text-sm">{children}</div>
+      <h3 className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{title}</h3>
+      <div className="whitespace-pre-wrap rounded-xl border border-border/80 bg-card px-4 py-3 text-sm leading-relaxed shadow-xs">{children}</div>
     </section>
   )
 }
@@ -62,7 +62,7 @@ function ScoreInput({
 }) {
   const opts = scaleOptions(cfg.scale)
   return (
-    <div className={cn('space-y-2 rounded-md border p-3', active ? 'border-primary' : 'border-border')} onClick={onFocus} data-testid={`human-${cfg.key}`}>
+    <div className={cn('space-y-2.5 rounded-xl border p-3.5 transition-colors', active ? 'border-primary/60 bg-primary/5 ring-1 ring-primary/20' : 'border-border/85 bg-muted/20')} onClick={onFocus} data-testid={`human-${cfg.key}`}>
       <div className="flex items-center gap-2">
         <span className="font-mono text-xs font-medium">{cfg.key}</span>
         <span className="text-xs text-muted-foreground">
@@ -232,13 +232,13 @@ export function AnnotateView({ run }: { run: EvalRunDetailOut }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-6" data-testid="annotate-view">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">人工评审</h1>
-        <Link to={`/evals/${run.id}`} className="text-xs text-primary hover:underline">
+    <div className="mx-auto max-w-7xl space-y-5 p-6" data-testid="annotate-view">
+      <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border/85 bg-card px-5 py-3.5 shadow-card">
+        <h1 className="text-lg font-semibold tracking-tight">人工评审</h1>
+        <Link to={`/evals/${run.id}`} className="text-xs font-medium text-primary hover:underline">
           返回评测报告
         </Link>
-        <div className="inline-flex rounded-md border border-border p-0.5" role="group" aria-label="评审范围">
+        <div className="inline-flex rounded-lg border border-border/90 bg-muted/60 p-0.5 shadow-xs" role="group" aria-label="评审范围">
           {(
             [
               ['pending', '待评审'],
@@ -254,7 +254,12 @@ export function AnnotateView({ run }: { run: EvalRunDetailOut }) {
                 setIdx(0)
               }}
               data-testid={`mode-${m}`}
-              className={cn('rounded px-2.5 py-1 text-xs transition-colors', mode === m ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-accent')}
+              className={cn(
+                'rounded-md px-2.5 py-1 text-xs font-medium transition-all',
+                mode === m
+                  ? 'bg-card text-foreground shadow-xs ring-1 ring-border/70'
+                  : 'text-muted-foreground hover:text-foreground',
+              )}
             >
               {label}
             </button>

@@ -108,10 +108,10 @@ function ReportView({ run }: { run: EvalRunDetailOut }) {
   }
 
   return (
-    <div className="mx-auto max-w-7xl space-y-4 p-6" data-testid="eval-report" data-status={status}>
-      <div className="space-y-2">
+    <div className="mx-auto max-w-7xl space-y-5 p-6" data-testid="eval-report" data-status={status}>
+      <div className="space-y-3 rounded-xl border border-border/85 bg-card p-5 shadow-card">
         <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-lg font-semibold" data-testid="eval-title">
+          <h1 className="text-xl font-semibold tracking-tight" data-testid="eval-title">
             {runTitle(run)}
           </h1>
           <EvalStatusBadge status={status} />
@@ -122,7 +122,7 @@ function ReportView({ run }: { run: EvalRunDetailOut }) {
               <Link
                 to={`/evals/${run.id}/annotate`}
                 data-testid="open-annotate"
-                className="inline-flex h-7 items-center gap-1 rounded-md border border-input bg-background px-2.5 text-xs font-medium hover:bg-accent"
+                className="inline-flex h-7 items-center gap-1.5 rounded-md border border-border bg-card px-2.5 text-xs font-medium shadow-xs transition-colors hover:border-input hover:bg-accent"
               >
                 <ClipboardCheck className="h-3.5 w-3.5" />
                 人工评审{pendingHuman > 0 ? `（待评 ${pendingHuman}）` : ''}

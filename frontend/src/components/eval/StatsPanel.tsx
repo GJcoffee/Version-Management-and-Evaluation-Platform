@@ -43,9 +43,9 @@ export function StatsPanel({
               {passAt.length > 0 ? (
                 <div className="flex flex-wrap gap-2" data-testid="pass-at-k">
                   {passAt.map(([k, v]) => (
-                    <div key={k} className="rounded-md border border-border px-3 py-1.5" data-testid={`pass-at-${k}`}>
-                      <div className="text-xs text-muted-foreground">pass@{k}</div>
-                      <div className="font-mono text-lg font-semibold tabular-nums">{formatPercent(v, 1)}</div>
+                    <div key={k} className="rounded-lg border border-border/80 bg-muted/30 px-3.5 py-2" data-testid={`pass-at-${k}`}>
+                      <div className="text-[11px] font-medium text-muted-foreground">pass@{k}</div>
+                      <div className="mt-0.5 font-mono text-lg font-semibold tabular-nums">{formatPercent(v, 1)}</div>
                     </div>
                   ))}
                 </div>

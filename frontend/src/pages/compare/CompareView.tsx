@@ -264,7 +264,7 @@ export function CompareView({ group }: { group: CompareGroup }) {
       />
 
       {rows.length > 0 && (
-        <div className="flex shrink-0 items-center justify-end gap-1 border-b border-border px-4 py-1" data-testid="compare-fold-toolbar">
+        <div className="flex shrink-0 items-center justify-end gap-1 border-b border-border/70 bg-card/60 px-5 py-1.5" data-testid="compare-fold-toolbar">
           <Button size="sm" variant="ghost" onClick={collapseAll}>
             <ChevronsDownUp className="h-3.5 w-3.5" />
             全部折叠
@@ -333,10 +333,10 @@ export function CompareView({ group }: { group: CompareGroup }) {
       </div>
 
       {mode === 'live' && (
-        <div className="shrink-0 border-t border-border bg-background px-4 py-3">
-          <div className="mx-auto mb-1.5 flex max-w-3xl items-center gap-2 text-xs text-muted-foreground" data-testid="send-side">
+        <div className="shrink-0 border-t border-border/80 bg-background/95 px-4 py-3 backdrop-blur-sm">
+          <div className="mx-auto mb-2 flex max-w-3xl items-center gap-2 text-xs text-muted-foreground" data-testid="send-side">
             <span>发送到</span>
-            <div role="radiogroup" aria-label="发送到" className="inline-flex overflow-hidden rounded-md border border-border">
+            <div role="radiogroup" aria-label="发送到" className="inline-flex rounded-lg border border-border/90 bg-muted/60 p-0.5 shadow-xs">
               {SEND_SIDES.map((o) => (
                 <button
                   key={o.value}
@@ -347,8 +347,8 @@ export function CompareView({ group }: { group: CompareGroup }) {
                   onClick={() => setSendSide(o.value)}
                   data-testid={`send-side-${o.value}`}
                   className={cn(
-                    'px-2.5 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-60',
-                    sendSide === o.value ? 'bg-primary text-primary-foreground' : 'hover:bg-accent',
+                    'rounded-md px-2.5 py-0.5 text-xs font-medium transition-all disabled:cursor-not-allowed disabled:opacity-60',
+                    sendSide === o.value ? 'bg-card text-foreground shadow-xs ring-1 ring-border/70' : 'text-muted-foreground hover:text-foreground',
                   )}
                 >
                   {o.label}

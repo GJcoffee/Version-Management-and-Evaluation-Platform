@@ -30,15 +30,18 @@ export function useArchiveFilter<T extends Pick<VersionSummary, 'id' | 'archived
 export function IncludeArchivedToggle({ includeArchived, setIncludeArchived, archivedCount, label = '包括已归档' }: ArchiveFilter) {
   if (archivedCount === 0) return null
   return (
-    <label className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground">
+    <label className="inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
       <input
         type="checkbox"
-        className="h-3.5 w-3.5 accent-primary"
+        className="h-3.5 w-3.5 rounded accent-primary"
         checked={includeArchived}
         onChange={(e) => setIncludeArchived(e.target.checked)}
         data-testid="include-archived"
       />
-      {label}{archivedCount !== undefined ? `（${archivedCount}）` : ''}
+      <span>
+        {label}
+        {archivedCount !== undefined ? `（${archivedCount}）` : ''}
+      </span>
     </label>
   )
 }

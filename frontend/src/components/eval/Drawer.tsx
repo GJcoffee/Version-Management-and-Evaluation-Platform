@@ -43,7 +43,7 @@ export function Drawer({
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-40 flex justify-end">
-      <div className="fixed inset-0 bg-black/40" aria-hidden="true" onMouseDown={onClose} />
+      <div className="fixed inset-0 bg-black/40 backdrop-blur-[2px] animate-fade-in" aria-hidden="true" onMouseDown={onClose} />
       <div
         ref={panelRef}
         role="dialog"
@@ -51,14 +51,22 @@ export function Drawer({
         aria-labelledby={titleId}
         tabIndex={-1}
         data-testid={testId}
-        className={cn('relative flex h-full w-[min(760px,100vw)] flex-col border-l border-border bg-card shadow-xl outline-none', className)}
+        className={cn(
+          'relative flex h-full w-[min(760px,100vw)] flex-col border-l border-border/90 bg-card shadow-elevated outline-none animate-slide-in-right',
+          className,
+        )}
       >
-        <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-2.5">
-          <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold">
+        <div className="flex shrink-0 items-center gap-3 border-b border-border/80 bg-muted/25 px-5 py-3">
+          <h2 id={titleId} className="min-w-0 flex-1 truncate text-sm font-semibold tracking-tight">
             {title}
           </h2>
           {actions}
-          <button type="button" aria-label="关闭" onClick={onClose} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground">
+          <button
+            type="button"
+            aria-label="关闭"
+            onClick={onClose}
+            className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          >
             <X className="h-4 w-4" />
           </button>
         </div>

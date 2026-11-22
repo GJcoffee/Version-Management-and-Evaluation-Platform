@@ -62,10 +62,12 @@ from evalp.store.models import (
     Draft,
     EvalCase,
     EvalRun,
+    SkillCase,
+    SkillCaseVerification,
     Version,
     VersionAssetRef,
 )
-from evalp.utils.skill_package import SkillPackage, legacy_skill_metadata, open_package
+from evalp.utils.skill_package import SkillPackage, legacy_skill_metadata, open_package, package_entries
 from evalp.utils.time import now_iso
 
 log = get_logger(__name__)
@@ -768,6 +770,9 @@ class AssetService:
                     select(AssetRevision.id, AssetRevision.blob_hash).where(AssetRevision.asset_id == a.id)
                 )
             ).all()
+            case_ids = select(SkillCase.id).where(SkillCase.asset_id == a.id)
+            await s.execute(delete(SkillCaseVerification).where(SkillCaseVerification.case_id.in_(case_ids)))
+            await s.execute(delete(SkillCase).where(SkillCase.asset_id == a.id))
             for rid, bh in revs:
                 await s.execute(delete(EvalCase).where(EvalCase.dataset_rev_id == rid))
                 await s.execute(delete(AssetRevision).where(AssetRevision.id == rid))
@@ -842,6 +847,96 @@ class AssetService:
             "type": "text",
             "content_diff": unified_content_diff(lt, rt, lname, rname),
         }
+
+    async def update_skill_files(
+        self,
+        asset_id: str,
+        *,
+        files: dict[str, str],
+        delete_paths: list[str] | None = None,
+        base_rev: int | None = None,
+        message: str | None = None,
+    ) -> AssetWriteOut:
+        """对可写 Skill 应用增量文件更新（增/改/删），自动打包并产出新修订。"""
+        deletes = {p.strip().lstrip("/") for p in (delete_paths or []) if p and p.strip()}
+        updates = {p.strip().lstrip("/"): content for p, content in (files or {}).items() if p and p.strip()}
+        if not updates and not deletes:
+            raise ValidationFailed("请至少提供一个要修改或删除的文件路径")
+
+        async with self.ctx.db.read() as s:
+            a = await self._get_asset(s, asset_id)
+            if a.kind != "skill":
+                raise ValidationFailed(f"资产不是 skill 类型: {a.kind}/{a.name}")
+            if a.deleted_at is not None:
+                raise Conflict("已删除的资产不能新增修订，请先恢复")
+            base = await self._rev_orm(s, a.id, base_rev if base_rev is not None else "latest")
+            base_blob = base.blob_hash
+            base_meta = dict(base.meta or {})
+            base_name = a.name
+
+        raw = await self.ctx.blobs.get_bytes(base_blob)
+        pkg = await asyncio.to_thread(open_package, raw)
+        if pkg is not None:
+            entries_map: dict[str, bytes] = {}
+            for path, info in pkg.entries.items():
+                key = path + "/" if info.is_dir() else path
+                entries_map[key] = b"" if info.is_dir() else pkg.archive.read(info)
+            for dp in deletes:
+                entries_map.pop(dp, None)
+                entries_map.pop(dp + "/", None)
+            for path, text in updates.items():
+                entries_map[path] = text.encode("utf-8")
+            try:
+                new_zip = await asyncio.to_thread(package_entries, list(entries_map.items()))
+            except ValueError as exc:
+                raise ValidationFailed(str(exc)) from None
+            new_data = new_zip
+            content_type = "application/zip"
+        else:
+            # 非文件包（旧版文本 / 元数据 Skill）：若提交了 SKILL.md 或多个文件，升级为标准 skill_package
+            if len(updates) == 1 and not deletes and not any(
+                p.endswith("SKILL.md") or "/" in p for p in updates
+            ):
+                only_text = next(iter(updates.values()))
+                new_data = only_text.encode("utf-8")
+                content_type = "text/markdown"
+            else:
+                prefix = base_name
+                entries: list[tuple[str, bytes]] = []
+                for path, text in updates.items():
+                    norm = path if "/" in path else f"{prefix}/{path}"
+                    entries.append((norm, text.encode("utf-8")))
+                if not any(p.endswith("/SKILL.md") or p == "SKILL.md" for p, _ in entries):
+                    existing_text = raw.decode("utf-8", errors="replace")
+                    entries.append((f"{prefix}/SKILL.md", existing_text.encode("utf-8")))
+                try:
+                    new_data = await asyncio.to_thread(package_entries, entries)
+                except ValueError as exc:
+                    raise ValidationFailed(str(exc)) from None
+                content_type = "application/zip"
+
+        async with self.ctx.db.write() as s:
+            a = await self._get_asset(s, asset_id)
+            if a.deleted_at is not None:
+                raise Conflict("已删除的资产不能新增修订，请先恢复")
+            await self.ensure_writable(s, a)
+            rev, existed = await self.add_revision_bytes(
+                s, a, new_data, content_type=content_type, message=message
+            )
+            if not existed and rev.meta.get("format") == "skill_package":
+                if not a.display_name and rev.meta.get("display_name"):
+                    a.display_name = rev.meta["display_name"]
+                if a.description is None and rev.meta.get("description"):
+                    a.description = rev.meta["description"]
+            elif base_meta.get("format") != "skill_package" and not existed and rev.meta.get("description"):
+                if a.description is None:
+                    a.description = rev.meta["description"]
+            return AssetWriteOut(
+                asset=asset_out(a, rev),
+                revision=revision_out(rev),
+                existed=existed,
+                created=False,
+            )
 
 
 __all__ = ["AssetService", "asset_out", "revision_out"]

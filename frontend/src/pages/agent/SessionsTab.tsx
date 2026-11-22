@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { MessagesSquare, Plus, Search } from 'lucide-react'
+import { MessagesSquare, Plus, Search, X } from 'lucide-react'
 import { ApiError } from '@/api/client'
 import { useAgent } from '@/api/queries/agents'
 import { useInfiniteSessions } from '@/api/queries/sessions'
@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Input } from '@/components/ui/Input'
+import { FilterBar } from '@/components/ui/PageHeader'
 import { DateTime } from '@/components/ui/DateTime'
 import { Select } from '@/components/ui/Select'
 import { LoadingBlock } from '@/components/ui/Spinner'
@@ -42,17 +43,27 @@ export function SessionsTab({ agentId }: { agentId: string }) {
   const filtering = !!dq || !!visibleVersionId
 
   return (
-    <div className="space-y-3" data-testid="sessions-tab">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-3.5" data-testid="sessions-tab">
+      <FilterBar>
         <div className="relative w-64">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-8"
+            className="pl-8 pr-7"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="搜索会话标题…"
             aria-label="搜索会话"
           />
+          {q && (
+            <button
+              type="button"
+              aria-label="清空搜索"
+              onClick={() => setQ('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
         <Select
           className="w-44"
@@ -76,7 +87,7 @@ export function SessionsTab({ agentId }: { agentId: string }) {
           <Plus className="h-3.5 w-3.5" />
           新建对话
         </Button>
-      </div>
+      </FilterBar>
 
       {sessions.isLoading ? (
         <LoadingBlock />

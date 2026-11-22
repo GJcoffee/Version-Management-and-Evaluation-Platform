@@ -70,7 +70,7 @@ function Cell({ side, turnId, turn, sessionId, mode, replayActive, highlight, se
     body = <Placeholder icon={<Minus className="h-4 w-4" />} text="这一侧没有此轮" testid="cell-missing" />
   }
   return (
-    <div className={cn('flex min-w-0 flex-col rounded-lg border border-border bg-card p-3')} data-testid={`cell-${side}`}>
+    <div className={cn('flex min-w-0 flex-col rounded-xl border border-border/85 bg-card p-3.5 shadow-card')} data-testid={`cell-${side}`}>
       {body}
     </div>
   )

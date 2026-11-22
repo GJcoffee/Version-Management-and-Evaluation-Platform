@@ -37,7 +37,7 @@ const Impl = lazy(() => import('./monaco/CodeEditorImpl'))
 /** Monaco 编辑器封装（本地打包，离线可用）；readOnly 模式用于只读展示 */
 export function CodeEditor({ className, height = 320, ...props }: CodeEditorProps) {
   return (
-    <div className={cn('overflow-hidden rounded-md border border-border', className)} style={{ height }}>
+    <div className={cn('overflow-hidden rounded-lg border border-border/85 bg-card shadow-xs', className)} style={{ height }}>
       <Suspense fallback={<LoadingBlock label="加载编辑器…" className="h-full" />}>
         <Impl height="100%" {...props} />
       </Suspense>

@@ -8,9 +8,9 @@ function Metric({ label, value, hint, testId }: { label: string; value: ReactNod
   return (
     <Card data-testid={testId}>
       <CardContent className="pt-4">
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="mt-1 font-mono text-2xl font-semibold tabular-nums">{value}</div>
-        {hint && <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div>}
+        <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+        <div className="mt-1.5 font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground">{value}</div>
+        {hint && <div className="mt-1 text-xs text-muted-foreground">{hint}</div>}
       </CardContent>
     </Card>
   )
